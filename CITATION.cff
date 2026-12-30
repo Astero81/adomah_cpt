@@ -3,7 +3,9 @@ message: "If you use this formal proof suite, mathematical results, or interacti
 title: "Self-Similar Renormalization, Algebraic Contractibility, and Exact Chebyshev Spectrum of the Bipartite CPT-Stellated Octahedron Complex K(S_{2m})"
 type: software
 authors:
-  - alias: "Astero81"
+  - family-names: "Kauts"
+    given-names: "Alex"
+    alias: "Astero81"
 repository-code: "https://github.com/Astero81/adomah_cpt"
 url: "https://github.com/Astero81/adomah_cpt"
 license: MIT

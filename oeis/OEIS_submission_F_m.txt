@@ -1,11 +1,10 @@
-% OEIS Submission Draft #2: Total 2-cells (plaquettes) F(m) of the bipartite
-% CPT-stellated octahedron cubical complex K(S_{2m}) (ADOMAH periodic system tower).
+% OEIS Submission Draft #2: Total 2-cells (plaquettes) F(n) of the bipartite
+% CPT-stellated octahedron cubical complex K(S_{2n}) (ADOMAH periodic system tower).
 %
 % Submit at: https://oeis.org/Submit.html
-% Replace [AUTHOR] with your full name before submission.
 
 NAME:
-Total number of square plaquettes (2-cells) in the 3D cubical complex K(S_{2m}) of the bipartite CPT-stellated octahedron lattice of order m.
+Total number of square plaquettes (2-cells) in the 3D cubical complex K(S_{2n}) of the bipartite CPT-stellated octahedron lattice of order n.
 
 DATA:
 1, 13, 53, 137, 281, 501, 813, 1233, 1777, 2461, 3301, 4313, 5513, 6917, 8541, 10401, 12513, 14893, 17557, 20521, 23801, 27413, 31373, 35697, 40401, 45501, 51013, 56953, 63337, 70181
@@ -14,15 +13,18 @@ OFFSET:
 1,2
 
 COMMENTS:
-For each integer m >= 1, let K(S_{2m}) be the 3D cubical complex built on the bipartite CPT-stellated octahedron lattice S_{2m} of 2*m*(m+1)*(2*m+1)/3 vertices (generalizing the dual ADOMAH periodic table at m = 4).
+For each integer n >= 1, let K(S_{2n}) be the 3D cubical complex built on the bipartite CPT-stellated octahedron lattice S_{2n} of 2*n*(n+1)*(2*n+1)/3 vertices (generalizing the dual ADOMAH periodic table at n = 4).
 The 2-cells (unit square plaquettes) decompose into three axis-aligned families:
-  - F_{uv}(m) = 2*(m - 1)*m*(2*m - 1)/3 = V(m - 1) (horizontal plaquettes; under the 90-degree C-inverting renormalization map D_uv, their centers form an isometric copy of S_{2(m-1)} swapping principal and magnetic quantum numbers n <-> m_l);
-  - F_{vz}(m) = 2*(m - 1)*m*(m + 1)/3 = 4*binomial(m + 1, 3) (equal to the number of Core vertices and the number of Ray vertices);
-  - F_{uz}(m) = 2*(m - 1)*m*(m + 1)/3 + 1 (satisfies the m-independent invariant F_{uz}(m) - F_{vz}(m) = 1 for all m >= 1).
-The total number of 2-cells is a(m) = F_{uv}(m) + F_{uz}(m) + F_{vz}(m) = 2*m*(m - 1)*(4*m + 1)/3 + 1.
-For m = 4 (8-period ADOMAH table), a(4) = 137 (with F_{uv} = 56, F_{uz} = 41, F_{vz} = 40).
-Note that all terms are odd integers and satisfy a(m) == 1 (mod 4) for all m >= 1.
-Formally verified in Lean 4 (Mathlib v4.37.1, zero sorry, standard axioms only).
+  - F_{uv}(n) = 2*(n - 1)*n*(2*n - 1)/3 = V(n - 1) (horizontal plaquettes; under the 90-degree parity-inverting renormalization map D_uv, their centers form an isometric copy of S_{2(n-1)} swapping principal and magnetic quantum numbers);
+  - F_{vz}(n) = 2*(n - 1)*n*(n + 1)/3 = 4*binomial(n + 1, 3) (A210440; equal to the number of Core vertices and the number of Ray vertices);
+  - F_{uz}(n) = 2*(n - 1)*n*(n + 1)/3 + 1 (satisfies the n-independent invariant F_{uz}(n) - F_{vz}(n) = 1 for all n >= 1).
+The total number of 2-cells is a(n) = F_{uv}(n) + F_{uz}(n) + F_{vz}(n) = 2*n*(n - 1)*(4*n + 1)/3 + 1.
+For n = 4 (8-period ADOMAH table), a(4) = 137 (with F_{uv} = 56, F_{uz} = 41, F_{vz} = 40).
+Note that all terms are odd integers and satisfy a(n) == 1 (mod 4) for all n >= 1.
+Formally verified in Lean 4 (v4.37.1, Mathlib v4.37.1, zero sorry, standard axioms only).
+
+LINKS:
+Alex Kauts, <a href="https://github.com/Astero81/adomah_cpt">ADOMAH CPT-Stellated Octahedron Tower: Formal Proof & Verification Suite (Lean 4)</a>, 2026.
 
 FORMULA:
 a(n) = 2*n*(n - 1)*(4*n + 1)/3 + 1.
@@ -44,10 +46,10 @@ PROG:
 (Python) def a(n): return 2 * n * (n - 1) * (4*n + 1) // 3 + 1
 
 CROSSREFS:
-Cf. A000292 (tetrahedral numbers), A000330 (square pyramidal numbers).
+Cf. A000292 (tetrahedral numbers), A000330 (square pyramidal numbers), A002492 (V(n)), A210440 (F_{vz}(n)).
 
 KEYWORD:
 nonn, easy
 
 AUTHOR:
-[AUTHOR], Dec 30 2026
+Alex Kauts, Dec 30 2026

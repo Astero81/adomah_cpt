@@ -123,7 +123,7 @@ Metadata is provided in [`CITATION.cff`](CITATION.cff) (or use GitHub's **Cite t
 
 ```bibtex
 @misc{adomah_cpt_2026,
-  author       = {Astero81},
+  author       = {Kauts, Alex},
   title        = {Self-Similar Renormalization, Algebraic Contractibility, and Exact Chebyshev Spectrum of the Bipartite CPT-Stellated Octahedron Complex $\mathcal{K}(\mathcal{S}_{2m})$},
   year         = {2026},
   howpublished = {\url{https://github.com/Astero81/adomah_cpt}}
