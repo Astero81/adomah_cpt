@@ -1,0 +1,44 @@
+name: Verify ADOMAH v3.1 Formal Proofs (6 Independent Kernels)
+
+on:
+  push:
+    branches: [ v3-ehrhart ]
+  pull_request:
+    branches: [ v3-ehrhart ]
+  workflow_dispatch:
+
+jobs:
+  lean4-six-kernel-audit-v3:
+    name: Lean 4 v3.1 Six-Kernel Audit (10 Theorems + 17-File SHA-256)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install elan and Lean v4.37.1
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.37.1
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Fetch Mathlib prebuilt cache
+        working-directory: lean4
+        run: |
+          lean --version
+          lake --version
+          lake exe cache get
+
+      - name: Run full 6-kernel v3.1 verification pipeline
+        run: |
+          set -o pipefail
+          bash scripts/verify_lean_v3.sh 2>&1 | tee verification_v3.log
+
+      - name: Upload full 6-kernel verification log and SHA-256 manifest
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: adomah-v3.1-six-kernel-log
+          path: |
+            verification_v3.log
+            lean4/SHA256SUMS_v3
+          retention-days: 90
