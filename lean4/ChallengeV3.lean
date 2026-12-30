@@ -1,7 +1,7 @@
 import StellatedTower.EhrhartDefs
 
 /-!
-# ChallengeV3.lean — Public Formal Specification for ADOMAH v3.0 (Non-Convex Ehrhart Theory, ALL `d ≥ 1`)
+# ChallengeV3.lean — Public Formal Specification for ADOMAH v3.1 (Non-Convex Ehrhart Theory & Two-Sided Phase Transition, ALL `d ≥ 1`)
 
 Compact, zero-trust auditable specification depending strictly on `Mathlib` and the
 theorem-free definitions in `StellatedTower.EhrhartDefs`.
@@ -101,6 +101,59 @@ has `d - 2` distinct strictly negative real roots and is strictly `γ`-positive.
 theorem theorem11_protruding_ray_real_rooted_and_gamma_pos (d : ℕ) (hd : 2 ≤ d) :
     HasDistinctNegRealRoots (d - 2) (hStar_RayReduced d) ∧
     IsStrictlyGammaPositive (d - 2) (hStar_RayReduced d) := by
+  sorry
+
+/-! ## Theorem 12 (ADOMAH v3.1): Two-Sided Asymptotic Real-Rootedness & Root-Signature Phase Transition -/
+
+/-- Theorem 12a (Quantitative Exponential Dominance & Volume Ratio Decay, ALL `d ≥ 63` / ALL `d ≥ 1`):
+1. At every canonical trigonometric test point `z_k = trigPoint d k` (`d ≥ 63`, `1 ≤ k ≤ ⌊d/2⌋`),
+   `(-1)^k h*(T_+^(d); z_k) > 0` and
+   `|h*(Q_d; z_k)| ≤ (4 / 5) * exp(-(529 / 3200) * (d - 63)) * |h*(T_+^(d); z_k)|`.
+2. Exact simplex volume `h*(T_+^(d); 1) = (d + 1)^d` for all `d`.
+3. For all `d ≥ 1`, `h*(Q_d; 1) > 0` and the exact volume ratio decays exponentially:
+   `h*(Q_d; 1) / h*(T_+^(d); 1) ≤ (4 / π) * √(d + 1) * (2 / e)^d`. -/
+theorem theorem12a_quantitative_dominance_and_volume_decay :
+    (∀ (d k : ℕ), 63 ≤ d → 1 ≤ k → k ≤ d / 2 →
+      0 < (-1 : ℝ) ^ k * (hStar_T d).eval (trigPoint d k) ∧
+      |(hStar_Q d).eval (trigPoint d k)| ≤
+        (4 : ℝ) / 5 * Real.exp (-((529 : ℝ) / 3200 * ((d : ℝ) - 63))) *
+          |(hStar_T d).eval (trigPoint d k)|) ∧
+    (∀ d : ℕ, (hStar_T d).eval 1 = ((d + 1 : ℕ) : ℝ) ^ d) ∧
+    (∀ d : ℕ, 1 ≤ d →
+      0 < (hStar_Q d).eval 1 ∧
+      (hStar_Q d).eval 1 / (hStar_T d).eval 1 ≤
+        (4 / Real.pi) * Real.sqrt ((d + 1 : ℕ) : ℝ) * (2 / Real.exp 1) ^ d) := by
+  sorry
+
+/-- Theorem 12b (Gamma Sign Theorem, BOTH even and odd `d ≥ 2`):
+For EVERY palindromic polynomial `P` of degree `d ≥ 2` with `P(0) > 0` and mixed root
+signature `(d - 2, 2, 0)` (`d - 2` distinct negative real roots and a reciprocal positive
+pair `u ∈ (0, 1), u⁻¹ > 1`), the unique `γ`-expansion of `P` has strictly negative top
+coefficient `γ_{⌊d/2⌋} < 0`. -/
+theorem theorem12b_gamma_top_sign_from_root_signature (d : ℕ) (hd : 2 ≤ d)
+    (P : Polynomial ℝ) (hpal : IsPalindromic d P) (hP0 : 0 < P.eval 0)
+    (hmix : HasMixedRootSignature d P) :
+    HasNegativeTopGamma d P := by
+  sorry
+
+/-- Theorem 12c (Two-Sided Asymptotic Real-Rootedness & Root-Signature Phase Transition):
+For EVERY fixed real parameter `λ ≠ 0`, the Ehrhart `h*`-pencil
+`h*_λ(z) = (1 - λ) h*(Q_d; z) + λ h*(T_+^(d); z)` is eventually real-rooted with a sharp
+asymptotic root-signature phase transition across `λ = 0`:
+1. If `λ > 0`, `∃ d₀ ≥ 1, ∀ d ≥ d₀`: signature `(d, 0, 0)` (`d` distinct strictly negative
+   real roots) and strict `γ`-positivity (`γ_j > 0` for all `0 ≤ j ≤ ⌊d/2⌋`).
+2. If `λ < 0`, `∃ d₁ ≥ 2, ∀ d ≥ d₁`: signature `(d - 2, 2, 0)` (`d - 2` distinct strictly
+   negative real roots plus a reciprocal positive pair `u ∈ (0, 1), u⁻¹ > 1`) and strictly
+   negative top `γ`-coefficient `γ_{⌊d/2⌋} < 0`. -/
+theorem theorem12c_two_sided_asymptotic_phase_transition :
+    (∀ lam : ℝ, 0 < lam →
+      ∃ d₀ : ℕ, 1 ≤ d₀ ∧ ∀ d : ℕ, d₀ ≤ d →
+        HasDistinctNegRealRoots d (hStar_pencil d lam) ∧
+        IsStrictlyGammaPositive d (hStar_pencil d lam)) ∧
+    (∀ lam : ℝ, lam < 0 →
+      ∃ d₁ : ℕ, 2 ≤ d₁ ∧ ∀ d : ℕ, d₁ ≤ d →
+        HasMixedRootSignature d (hStar_pencil d lam) ∧
+        HasNegativeTopGamma d (hStar_pencil d lam)) := by
   sorry
 
 /-! ## Anti-Definition-Drift Concrete Witness Anchor (v3.0) -/

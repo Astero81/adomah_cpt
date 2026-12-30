@@ -13,6 +13,9 @@
     "ResultsV3.theorem11_semi_infinite_pencil",
     "ResultsV3.theorem11_stellated_simplex_real_rooted_and_gamma_pos",
     "ResultsV3.theorem11_protruding_ray_real_rooted_and_gamma_pos",
+    "ResultsV3.theorem12a_quantitative_dominance_and_volume_decay",
+    "ResultsV3.theorem12b_gamma_top_sign_from_root_signature",
+    "ResultsV3.theorem12c_two_sided_asymptotic_phase_transition",
     "ResultsV3.witness_v3_ehrhart_anchors"
   ],
   "definition_names": []

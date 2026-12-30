@@ -178,6 +178,29 @@ def HasDistinctNegRealRoots (d : ℕ) (P : Polynomial ℝ) : Prop :=
     (∀ i, P.eval (r i) = 0) ∧
     P = Polynomial.C (P.coeff d) * ∏ i : Fin d, (Polynomial.X - Polynomial.C (r i))
 
+/-- A polynomial `P` of formal degree `d ≥ 2` has `d` distinct real roots with mixed
+signature `(d - 2, 2, 0)`: `d - 2` distinct strictly negative real roots and a distinct
+reciprocal positive pair `u ∈ (0, 1)` and `u⁻¹ ∈ (1, ∞)`, with `P.coeff d ≠ 0`. -/
+def HasMixedRootSignature (d : ℕ) (P : Polynomial ℝ) : Prop :=
+  P.coeff d ≠ 0 ∧
+  ∃ (r : Fin (d - 2) → ℝ) (u : ℝ),
+    StrictMono r ∧
+    (∀ i, r i < 0) ∧
+    0 < u ∧ u < 1 ∧
+    (∀ i, P.eval (r i) = 0) ∧
+    P.eval u = 0 ∧
+    P.eval u⁻¹ = 0 ∧
+    P = Polynomial.C (P.coeff d) *
+      (Polynomial.X - Polynomial.C u) * (Polynomial.X - Polynomial.C u⁻¹) *
+      ∏ i : Fin (d - 2), (Polynomial.X - Polynomial.C (r i))
+
+/-- A palindromic polynomial `P` of degree `d` admits a `γ`-expansion whose top
+coefficient `γ(⌊d/2⌋)` is strictly negative (and every `γ`-expansion of `P` has
+strictly negative top coefficient). -/
+def HasNegativeTopGamma (d : ℕ) (P : Polynomial ℝ) : Prop :=
+  (∃ γ : ℕ → ℝ, P = gammaExpansion d γ ∧ γ (d / 2) < 0) ∧
+  (∀ γ : ℕ → ℝ, P = gammaExpansion d γ → γ (d / 2) < 0)
+
 /-- Explicit trigonometric ratio `r_k = sin(kπ/(d+1)) / sin((k+1)π/(d+1))`. -/
 noncomputable def trigRatio (d k : ℕ) : ℝ :=
   Real.sin ((k : ℝ) * Real.pi / ((d + 1 : ℕ) : ℝ)) /

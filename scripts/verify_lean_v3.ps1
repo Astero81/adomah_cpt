@@ -1,7 +1,7 @@
 #!/usr/bin/env pwsh
 <#
 .SYNOPSIS
-  Full 6-kernel verification pipeline for ADOMAH v3.0 (All-Dimension Non-Convex Ehrhart Theory).
+  Full 6-kernel verification pipeline for ADOMAH v3.1 (All-Dimension Non-Convex Ehrhart Theory & Two-Sided Phase Transition).
 #>
 
 $ErrorActionPreference = 'Stop'
@@ -13,12 +13,12 @@ Set-Location $LeanDir
 $Sysroot = (& lean --print-prefix).Trim()
 $BinDir = Join-Path $Sysroot 'bin'
 
-Write-Host "=== ADOMAH v3.0 Ehrhart Lean 4 Six-Kernel Verification Pipeline ===" -ForegroundColor Cyan
+Write-Host "=== ADOMAH v3.1 Ehrhart Lean 4 Six-Kernel Verification Pipeline ===" -ForegroundColor Cyan
 Write-Host "Lean version: $(& lean --version)"
 Write-Host "Toolchain bin: $BinDir"
 
 # 1. Static hygiene check (strip Lean comments first)
-Write-Host "`n[1/5] Checking v3.0 proof hygiene (0 sorry, 0 custom axiom, 0 native_decide, 0 implemented_by)..." -ForegroundColor Yellow
+Write-Host "`n[1/5] Checking v3.1 proof hygiene (0 sorry, 0 custom axiom, 0 native_decide, 0 implemented_by)..." -ForegroundColor Yellow
 $ProofFiles = @(
   'StellatedTower\EhrhartDefs.lean',
   'StellatedTower\EhrhartGeometry.lean',
@@ -27,6 +27,7 @@ $ProofFiles = @(
   'StellatedTower\EhrhartLemmaA.lean',
   'StellatedTower\EhrhartLemmaB.lean',
   'StellatedTower\EhrhartFiniteBase.lean',
+  'StellatedTower\EhrhartPhaseTransition.lean',
   'Results\AllV3.lean'
 )
 $Forbidden = @(
@@ -46,7 +47,7 @@ foreach ($rel in $ProofFiles) {
     }
   }
 }
-Write-Host "  [PASS] All $($ProofFiles.Count) v3.0 proof files contain 0 sorry, 0 custom axioms, 0 native_decide." -ForegroundColor Green
+Write-Host "  [PASS] All $($ProofFiles.Count) v3.1 proof files contain 0 sorry, 0 custom axioms, 0 native_decide." -ForegroundColor Green
 
 # 2. Build ChallengeV3, ResultsV3, and AxiomsCheckV3
 Write-Host "`n[2/5] Building ChallengeV3, ResultsV3, and AxiomsCheckV3..." -ForegroundColor Yellow
@@ -75,7 +76,7 @@ Write-Host ("  [PASS] challenge_v3.ndjson: {0:N2} MB | solution_v3.ndjson: {1:N2
   ((Get-Item $ChallengeNdjson).Length / 1MB), ((Get-Item $SolutionNdjson).Length / 1MB)) -ForegroundColor Green
 
 # 4. Replay across all 6 independent kernels
-Write-Host "`n[4/5] Replaying v3.0 proofs across all 6 independent kernels..." -ForegroundColor Yellow
+Write-Host "`n[4/5] Replaying v3.1 proofs across all 6 independent kernels..." -ForegroundColor Yellow
 
 $nanodaCfg = @"
 {
@@ -142,4 +143,4 @@ $HashLines = foreach ($rel in $HashTargets) {
 }
 [System.IO.File]::WriteAllText((Join-Path $LeanDir 'SHA256SUMS_v3'), (($HashLines -join "`n") + "`n"))
 Write-Host ($HashLines -join "`n")
-Write-Host "`nALL 6 INDEPENDENT KERNELS ACCEPTED ALL 7 v3.0 EHRHART THEOREMS!" -ForegroundColor Green
+Write-Host "`nALL 6 INDEPENDENT KERNELS ACCEPTED ALL 10 v3.1 EHRHART THEOREMS!" -ForegroundColor Green

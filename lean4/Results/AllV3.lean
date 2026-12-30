@@ -1,9 +1,10 @@
 import StellatedTower.EhrhartGeometry
 import StellatedTower.EhrhartCentered
 import StellatedTower.EhrhartFiniteBase
+import StellatedTower.EhrhartPhaseTransition
 
 /-!
-# Results.AllV3 — Verified Solution Module for ADOMAH v3.0 (Non-Convex Ehrhart Theory, ALL `d ≥ 1`)
+# Results.AllV3 — Verified Solution Module for ADOMAH v3.1 (Non-Convex Ehrhart Theory & Two-Sided Phase Transition, ALL `d ≥ 1`)
 
 Zero `sorry`, zero `native_decide`, zero custom axioms, strictly
 `{propext, Quot.sound, Classical.choice}`. Every signature matches `ChallengeV3.lean` identically.
@@ -80,6 +81,38 @@ theorem theorem11_protruding_ray_real_rooted_and_gamma_pos (d : ℕ) (hd : 2 ≤
     HasDistinctNegRealRoots (d - 2) (hStar_RayReduced d) ∧
     IsStrictlyGammaPositive (d - 2) (hStar_RayReduced d) :=
   protruding_ray_real_rooted_and_gamma_pos d hd
+
+theorem theorem12a_quantitative_dominance_and_volume_decay :
+    (∀ (d k : ℕ), 63 ≤ d → 1 ≤ k → k ≤ d / 2 →
+      0 < (-1 : ℝ) ^ k * (hStar_T d).eval (trigPoint d k) ∧
+      |(hStar_Q d).eval (trigPoint d k)| ≤
+        (4 : ℝ) / 5 * Real.exp (-((529 : ℝ) / 3200 * ((d : ℝ) - 63))) *
+          |(hStar_T d).eval (trigPoint d k)|) ∧
+    (∀ d : ℕ, (hStar_T d).eval 1 = ((d + 1 : ℕ) : ℝ) ^ d) ∧
+    (∀ d : ℕ, 1 ≤ d →
+      0 < (hStar_Q d).eval 1 ∧
+      (hStar_Q d).eval 1 / (hStar_T d).eval 1 ≤
+        (4 / Real.pi) * Real.sqrt ((d + 1 : ℕ) : ℝ) * (2 / Real.exp 1) ^ d) :=
+  ⟨fun _ _ hd hk1 hk2 => lemmaB_exponential_decay hd hk1 hk2,
+   hStar_T_eval_one,
+   fun _ hd => volume_ratio_decay hd⟩
+
+theorem theorem12b_gamma_top_sign_from_root_signature (d : ℕ) (hd : 2 ≤ d)
+    (P : Polynomial ℝ) (hpal : IsPalindromic d P) (hP0 : 0 < P.eval 0)
+    (hmix : HasMixedRootSignature d P) :
+    HasNegativeTopGamma d P :=
+  gamma_top_sign_from_root_signature hd hpal hP0 hmix
+
+theorem theorem12c_two_sided_asymptotic_phase_transition :
+    (∀ lam : ℝ, 0 < lam →
+      ∃ d₀ : ℕ, 1 ≤ d₀ ∧ ∀ d : ℕ, d₀ ≤ d →
+        HasDistinctNegRealRoots d (hStar_pencil d lam) ∧
+        IsStrictlyGammaPositive d (hStar_pencil d lam)) ∧
+    (∀ lam : ℝ, lam < 0 →
+      ∃ d₁ : ℕ, 2 ≤ d₁ ∧ ∀ d : ℕ, d₁ ≤ d →
+        HasMixedRootSignature d (hStar_pencil d lam) ∧
+        HasNegativeTopGamma d (hStar_pencil d lam)) :=
+  two_sided_asymptotic_phase_transition
 
 private lemma hStar_Sigma_coeff_eq_int (d k : ℕ) (hk : k ≤ d) :
     (hStar_Sigma d).coeff k = (hStarCoeff_int d (L_Sigma_int d) k : ℝ) := by

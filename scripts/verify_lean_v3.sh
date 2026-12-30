@@ -8,12 +8,12 @@ cd "$LEAN_DIR"
 SYSROOT="$(lean --print-prefix)"
 BIN_DIR="$SYSROOT/bin"
 
-echo "=== ADOMAH v3.0 Ehrhart Lean 4 Six-Kernel Verification Pipeline ==="
+echo "=== ADOMAH v3.1 Ehrhart Lean 4 Six-Kernel Verification Pipeline ==="
 echo "Lean version: $(lean --version)"
 echo "Toolchain bin: $BIN_DIR"
 
 echo ""
-echo "[1/5] Checking v3.0 proof hygiene..."
+echo "[1/5] Checking v3.1 proof hygiene..."
 PROOF_FILES=(
   "StellatedTower/EhrhartDefs.lean"
   "StellatedTower/EhrhartGeometry.lean"
@@ -22,6 +22,7 @@ PROOF_FILES=(
   "StellatedTower/EhrhartLemmaA.lean"
   "StellatedTower/EhrhartLemmaB.lean"
   "StellatedTower/EhrhartFiniteBase.lean"
+  "StellatedTower/EhrhartPhaseTransition.lean"
   "Results/AllV3.lean"
 )
 python3 - <<'PY' "${PROOF_FILES[@]}"
@@ -39,7 +40,7 @@ for path in sys.argv[1:]:
     for name, pat in rules:
         if re.search(pat, code_only):
             sys.exit(f"HYGIENE FAILURE: forbidden '{name}' in {path}")
-print(f"  [PASS] All {len(sys.argv)-1} v3.0 proof files contain 0 sorry, 0 custom axioms, 0 native_decide.")
+print(f"  [PASS] All {len(sys.argv)-1} v3.1 proof files contain 0 sorry, 0 custom axioms, 0 native_decide.")
 PY
 
 echo ""
@@ -69,7 +70,7 @@ JSON
 trap 'rm -f challenge_v3.ndjson solution_v3.ndjson nanoda_config_v3.tmp.json' EXIT
 
 echo ""
-echo "[4/5] Replaying v3.0 proofs across all 6 independent kernels..."
+echo "[4/5] Replaying v3.1 proofs across all 6 independent kernels..."
 lake env "$BIN_DIR/leanchecker" Results.AllV3
 lake env "$BIN_DIR/leanchecker-paranoid" Results.AllV3
 "$BIN_DIR/lean4lean" --import solution_v3.ndjson
@@ -82,4 +83,4 @@ echo "[5/5] Writing SHA256SUMS_v3..."
 sha256sum lean-toolchain lakefile.toml lake-manifest.json comparator_v3.json ChallengeV3.lean StellatedTower/EhrhartDefs.lean Results/AllV3.lean > SHA256SUMS_v3
 cat SHA256SUMS_v3
 echo ""
-echo "ALL 6 INDEPENDENT KERNELS ACCEPTED ALL 7 v3.0 EHRHART THEOREMS!"
+echo "ALL 6 INDEPENDENT KERNELS ACCEPTED ALL 10 v3.1 EHRHART THEOREMS!"

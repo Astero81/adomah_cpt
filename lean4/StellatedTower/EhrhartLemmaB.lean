@@ -943,14 +943,15 @@ private lemma exists_x_f_exp_le {μ : ℝ} (hμ0 : 0 ≤ μ) (hμ1 : μ ≤ 1) :
 
 /-! ## 5. Lemma B (`|F_Q| < (1 / 2) L_T` for ALL `d ≥ 63`, ALL `1 ≤ k ≤ d / 2`) -/
 
-/-- Uniform bound for ANY `α > 0` with `R = √(π² + α²) ≤ (7 / 10) * n` (`d ≥ 63`, `n = d + 1`):
-`|e^{-α/2} * h*(Q_d; -e^{-α}) / (1 + e^{-α})^n| ≤ (2 / 5) * (2 / n) * ((97 / 100) * n / R)^n`. -/
+/-- Uniform exponential bound for ANY `α > 0` with `R = √(π² + α²) ≤ (7 / 10) * n` (`d ≥ 63`, `n = d + 1`):
+`|e^{-α/2} * h*(Q_d; -e^{-α}) / (1 + e^{-α})^n| ≤ (2 / 5) * exp(-(529/3200)*(d - 63)) * (2 / n) * ((97 / 100) * n / R)^n`. -/
 private lemma FQ_bound_of_pos_alpha {d : ℕ} (hd : 63 ≤ d) {α : ℝ} (hα : 0 < α)
     (hR_ub : Real.sqrt (Real.pi ^ 2 + α ^ 2) ≤ (7 : ℝ) / 10 * ((d + 1 : ℕ) : ℝ)) :
     let n : ℕ := d + 1
     let R : ℝ := Real.sqrt (Real.pi ^ 2 + α ^ 2)
     |Real.exp (-α / 2) * (hStar_Q d).eval (-Real.exp (-α)) / (1 + Real.exp (-α)) ^ n| ≤
-      (2 : ℝ) / 5 * ((2 / (n : ℝ)) * (((97 : ℝ) / 100 * (n : ℝ)) / R) ^ n) := by
+      (2 : ℝ) / 5 * Real.exp (-((529 : ℝ) / 3200 * ((d : ℝ) - 63))) *
+        ((2 / (n : ℝ)) * (((97 : ℝ) / 100 * (n : ℝ)) / R) ^ n) := by
   intro n R
   have hn_ge : 64 ≤ n := by dsimp [n]; omega
   have hn_geR : (64 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn_ge
@@ -1155,10 +1156,11 @@ private lemma FQ_bound_of_pos_alpha {d : ℕ} (hd : 63 ≤ d) {α : ℝ} (hα : 
           gcongr
       _ ≤ (183 : ℝ) / 1000 := by norm_num
   -- Now bound (1/5) * n^3 * √n * exp(-11/50 * n) ≤ 2/5 for all n ≥ 64!
-  -- Write n = 64 + v (v ≥ 0): n^3 √n = 64^3 * 8 * (1 + v/64)^(7/2) ≤ 64^3 * 8 * exp((7/128)*v) ≤ 2097152 * exp((11/50)*v)
+  -- Write n = 64 + v (v ≥ 0): n^3 √n = 64^3 * 8 * (1 + v/64)^(7/2) ≤ 2097152 * exp((7/128)*v),
+  -- preserving the full exponential decay rate 11/50 - 7/128 = 529/3200!
   let v : ℝ := (n : ℝ) - 64
   have hv0 : 0 ≤ v := by dsimp [v]; linarith
-  have hn_pow_le : (n : ℝ) ^ 3 * Real.sqrt (n : ℝ) ≤ (2097152 : ℝ) * Real.exp ((11 : ℝ) / 50 * v) := by
+  have hn_pow_le : (n : ℝ) ^ 3 * Real.sqrt (n : ℝ) ≤ (2097152 : ℝ) * Real.exp ((7 : ℝ) / 128 * v) := by
     have h1 : (n : ℝ) / 64 = 1 + v / 64 := by dsimp [v]; ring
     have h1_exp : (n : ℝ) / 64 ≤ Real.exp (v / 64) := by
       rw [h1]; linarith [Real.add_one_le_exp (v / 64)]
@@ -1177,13 +1179,10 @@ private lemma FQ_bound_of_pos_alpha {d : ℕ} (hd : 63 ≤ d) {α : ℝ} (hα : 
     have hsq_le : ((n : ℝ) ^ 3 * Real.sqrt (n : ℝ)) ^ 2 ≤
         ((2097152 : ℝ) * Real.exp ((7 : ℝ) / 128 * v)) ^ 2 := by
       rw [hsq_lhs, hsq_rhs]; gcongr
-    have hle1 := le_of_sq_le_sq hsq_le (by positivity)
-    have hexp_le : Real.exp ((7 : ℝ) / 128 * v) ≤ Real.exp ((11 : ℝ) / 50 * v) :=
-      Real.exp_le_exp.mpr (by nlinarith)
-    exact le_trans hle1 (by gcongr)
-  have hcancel_v : Real.exp ((11 : ℝ) / 50 * v) * Real.exp ((n : ℝ) * -((11 : ℝ) / 50)) =
-      Real.exp (-((352 : ℝ) / 25)) := by
-    rw [← Real.exp_add]; congr 1; dsimp [v]; ring
+    exact le_of_sq_le_sq hsq_le (by positivity)
+  have hcancel_v : Real.exp ((7 : ℝ) / 128 * v) * Real.exp ((n : ℝ) * -((11 : ℝ) / 50)) =
+      Real.exp (-((352 : ℝ) / 25)) * Real.exp (-((529 : ℝ) / 3200 * ((d : ℝ) - 63))) := by
+    rw [← Real.exp_add, ← Real.exp_add]; congr 1; dsimp [v, n]; push_cast; ring
   -- exp(352 / 25) = exp(16 * (22 / 25)) ≥ (119 / 50)^16 > (183 / 1000) * 2097152 / (2 / 5)!
   have hexp_neg_le : Real.exp (-((352 : ℝ) / 25)) ≤ (((119 : ℝ) / 50) ^ 16)⁻¹ := by
     have h1 : (119 : ℝ) / 50 ≤ Real.exp ((22 : ℝ) / 25) :=
@@ -1205,38 +1204,43 @@ private lemma FQ_bound_of_pos_alpha {d : ℕ} (hd : 63 ≤ d) {α : ℝ} (hα : 
     _ = ((65 : ℝ) / 128 * (1 / 64 + 7 / 40 : ℝ) *
           (2 * (Real.exp 1) ^ 2 / (Real.pi * Real.sqrt (2 * Real.pi)))) *
         ((n : ℝ) ^ 3 * Real.sqrt (n : ℝ)) * Real.exp ((n : ℝ) * -((11 : ℝ) / 50)) := by ring
-    _ ≤ ((183 : ℝ) / 1000) * ((2097152 : ℝ) * Real.exp ((11 : ℝ) / 50 * v)) *
+    _ ≤ ((183 : ℝ) / 1000) * ((2097152 : ℝ) * Real.exp ((7 : ℝ) / 128 * v)) *
         Real.exp ((n : ℝ) * -((11 : ℝ) / 50)) := by gcongr
     _ = ((183 : ℝ) / 1000 * 2097152) *
-        (Real.exp ((11 : ℝ) / 50 * v) * Real.exp ((n : ℝ) * -((11 : ℝ) / 50))) := by ring
-    _ = ((183 : ℝ) / 1000 * 2097152) * Real.exp (-((352 : ℝ) / 25)) := by rw [hcancel_v]
-    _ ≤ ((183 : ℝ) / 1000 * 2097152) * (((119 : ℝ) / 50) ^ 16)⁻¹ := by gcongr
-    _ ≤ (2 : ℝ) / 5 := by norm_num
+        (Real.exp ((7 : ℝ) / 128 * v) * Real.exp ((n : ℝ) * -((11 : ℝ) / 50))) := by ring
+    _ = ((183 : ℝ) / 1000 * 2097152) *
+        (Real.exp (-((352 : ℝ) / 25)) * Real.exp (-((529 : ℝ) / 3200 * ((d : ℝ) - 63)))) := by rw [hcancel_v]
+    _ = ((183 : ℝ) / 1000 * 2097152 * Real.exp (-((352 : ℝ) / 25))) *
+        Real.exp (-((529 : ℝ) / 3200 * ((d : ℝ) - 63))) := by ring
+    _ ≤ ((183 : ℝ) / 1000 * 2097152 * (((119 : ℝ) / 50) ^ 16)⁻¹) *
+        Real.exp (-((529 : ℝ) / 3200 * ((d : ℝ) - 63))) := by gcongr
+    _ ≤ ((2 : ℝ) / 5) * Real.exp (-((529 : ℝ) / 3200 * ((d : ℝ) - 63))) := by
+        have hc : (183 : ℝ) / 1000 * 2097152 * (((119 : ℝ) / 50) ^ 16)⁻¹ ≤ (2 : ℝ) / 5 := by norm_num
+        gcongr
 
-/-- **Lemma B (Exponentially Small `Q_d` Bound, ALL `d ≥ 63`, ALL `1 ≤ k ≤ d / 2`):**
+/-- **Lemma B′ (Explicit Exponential Decay Bound on `Q_d`, ALL `d ≥ 63`, ALL `1 ≤ k ≤ d / 2`):**
 `|(hStar_Q d).eval (trigPoint d k) / (1 + (trigRatio d k)^(d + 1))^(d + 1)|`
-  `< (1 / (d + 1)) * (sin((k + 1)π/(d + 1)) / sin(π/(d + 1)))^(d + 1)`.
-(Notice we cancel `r_k^{n/2}` after combining with `gn_lower_bound`, yielding the EXACT same
-RHS as `lemmaA_lower_bound`!) -/
-theorem lemmaB_upper_bound {d k : ℕ} (hd : 63 ≤ d) (hk1 : 1 ≤ k) (hk2 : k ≤ d / 2) :
+  `≤ (4 / 5) * exp(-(529 / 3200) * (d - 63)) * (1 / (d + 1)) * L₀(d, k)`. -/
+theorem lemmaB_exp_upper_bound {d k : ℕ} (hd : 63 ≤ d) (hk1 : 1 ≤ k) (hk2 : k ≤ d / 2) :
     let n : ℕ := d + 1
     let r : ℝ := trigRatio d k
     let L₀ : ℝ := (Real.sin (((k + 1 : ℕ) : ℝ) * Real.pi / (n : ℝ)) /
       Real.sin (Real.pi / (n : ℝ))) ^ n
-    |(hStar_Q d).eval (trigPoint d k) / (1 + r ^ n) ^ n| < (1 / (n : ℝ)) * L₀ := by
+    |(hStar_Q d).eval (trigPoint d k) / (1 + r ^ n) ^ n| ≤
+      (4 : ℝ) / 5 * Real.exp (-((529 : ℝ) / 3200 * ((d : ℝ) - 63))) * ((1 / (n : ℝ)) * L₀) := by
   intro n r L₀
   have hn_pos : (0 : ℝ) < (n : ℝ) := by positivity
   have ⟨hr_pos, hr_le1⟩ := trigRatio_bounds hk1 hk2
   let h : ℝ := Real.pi / (n : ℝ)
   let α : ℝ := -(n : ℝ) * Real.log r
   let R : ℝ := Real.sqrt (Real.pi ^ 2 + α ^ 2)
+  let E_d : ℝ := Real.exp (-((529 : ℝ) / 3200 * ((d : ℝ) - 63)))
+  have hE_pos : 0 < E_d := Real.exp_pos _
   have hR_ub : R ≤ (7 : ℝ) / 10 * (n : ℝ) := Rk_le_seven_tenths_n hd hk1 hk2
   have hR_pos : 0 < R := Real.sqrt_pos.mpr (by positivity)
   have hgn := gn_lower_bound hd hk1 hk2
-  -- First establish: |√(r^n) * h*(Q_d; -r^n) / (1 + r^n)^n| ≤ (2/5) * (2/n) * ((97/100)*n / R)^n
-  -- (by direct application when r < 1, and by continuity α → 0⁺ when r = 1!)
   have hmain_le : |Real.sqrt (r ^ n) * ((hStar_Q d).eval (trigPoint d k) / (1 + r ^ n) ^ n)| ≤
-      (2 : ℝ) / 5 * ((2 / (n : ℝ)) * (((97 : ℝ) / 100 * (n : ℝ)) / R) ^ n) := by
+      (2 : ℝ) / 5 * E_d * ((2 / (n : ℝ)) * (((97 : ℝ) / 100 * (n : ℝ)) / R) ^ n) := by
     rcases lt_or_eq_of_le hr_le1 with hr_lt | hr_eq1
     · have hα_pos : 0 < α := by
         dsimp [α]; have := Real.log_neg hr_pos hr_lt; nlinarith
@@ -1273,12 +1277,12 @@ theorem lemmaB_upper_bound {d k : ℕ} (hd : 63 ≤ d) (hk1 : 1 ≤ k) (hk2 : k 
           exact (hnum.div hden (by positivity)).abs
         exact hcont.tendsto.mono_left nhdsWithin_le_nhds
       have hRHS_lim : Tendsto
-          (fun β : ℝ => (2 : ℝ) / 5 * ((2 / (n : ℝ)) * (((97 : ℝ) / 100 * (n : ℝ)) / Real.sqrt (Real.pi ^ 2 + β ^ 2)) ^ n))
+          (fun β : ℝ => (2 : ℝ) / 5 * E_d * ((2 / (n : ℝ)) * (((97 : ℝ) / 100 * (n : ℝ)) / Real.sqrt (Real.pi ^ 2 + β ^ 2)) ^ n))
           (𝓝[>] 0)
-          (𝓝 ((2 : ℝ) / 5 * ((2 / (n : ℝ)) * (((97 : ℝ) / 100 * (n : ℝ)) / R) ^ n))) := by
+          (𝓝 ((2 : ℝ) / 5 * E_d * ((2 / (n : ℝ)) * (((97 : ℝ) / 100 * (n : ℝ)) / R) ^ n))) := by
         rw [hRpi]
         have hcont : ContinuousAt
-            (fun β : ℝ => (2 : ℝ) / 5 * ((2 / (n : ℝ)) * (((97 : ℝ) / 100 * (n : ℝ)) / Real.sqrt (Real.pi ^ 2 + β ^ 2)) ^ n)) 0 := by
+            (fun β : ℝ => (2 : ℝ) / 5 * E_d * ((2 / (n : ℝ)) * (((97 : ℝ) / 100 * (n : ℝ)) / Real.sqrt (Real.pi ^ 2 + β ^ 2)) ^ n)) 0 := by
           have hsq : ContinuousAt (fun β : ℝ => Real.sqrt (Real.pi ^ 2 + β ^ 2)) 0 := by fun_prop
           have hdiv : ContinuousAt (fun β : ℝ => ((97 : ℝ) / 100 * (n : ℝ)) / Real.sqrt (Real.pi ^ 2 + β ^ 2)) 0 :=
             continuousAt_const.div hsq (by positivity)
@@ -1294,7 +1298,6 @@ theorem lemmaB_upper_bound {d k : ℕ} (hd : 63 ≤ d) (hk1 : 1 ≤ k) (hk2 : k 
       have hβ2 : β ^ 2 ≤ 1 := by nlinarith only [hβ.1, hβ.2]
       have hn64 : (64 : ℝ) ≤ (n : ℝ) := by exact_mod_cast (by omega : 64 ≤ n)
       nlinarith only [hpi2, hβ2, hn64]
-  -- Now compare ((97/100)*n / R)^n ≤ √(r^n) * L₀!
   have hgn_pow : (((97 : ℝ) / 100 * (n : ℝ)) / R) ^ n ≤ Real.sqrt (r ^ n) * L₀ := by
     have hsin_h : 0 < Real.sin h := Real.sin_pos_of_pos_of_lt_pi (by dsimp [h]; positivity) (by
       dsimp [h]; rw [div_lt_iff₀ hn_pos]
@@ -1333,32 +1336,49 @@ theorem lemmaB_upper_bound {d k : ℕ} (hd : 63 ≤ d) (hk1 : 1 ≤ k) (hk2 : k 
       dsimp [L₀, h]; rw [mul_div_assoc]
     rw [hL0_eq] at hpow
     exact hpow
-  -- Cancel √(r^n) > 0 and note (2/5) * (2/n) = (4/5) * (1/n) < 1/n!
   have hsqrt_rn_pos : 0 < Real.sqrt (r ^ n) := Real.sqrt_pos.mpr (pow_pos hr_pos n)
+  rw [abs_mul, abs_of_pos hsqrt_rn_pos] at hmain_le
+  have hle : Real.sqrt (r ^ n) * |(hStar_Q d).eval (trigPoint d k) / (1 + r ^ n) ^ n| ≤
+      Real.sqrt (r ^ n) * ((4 : ℝ) / 5 * E_d * ((1 / (n : ℝ)) * L₀)) := by
+    calc Real.sqrt (r ^ n) * |(hStar_Q d).eval (trigPoint d k) / (1 + r ^ n) ^ n|
+        ≤ (2 : ℝ) / 5 * E_d * ((2 / (n : ℝ)) * (((97 : ℝ) / 100 * (n : ℝ)) / R) ^ n) := hmain_le
+      _ ≤ (2 : ℝ) / 5 * E_d * ((2 / (n : ℝ)) * (Real.sqrt (r ^ n) * L₀)) := by gcongr
+      _ = Real.sqrt (r ^ n) * ((4 : ℝ) / 5 * E_d * ((1 / (n : ℝ)) * L₀)) := by ring
+  exact le_of_mul_le_mul_left hle hsqrt_rn_pos
+
+/-- **Lemma B (Exponentially Small `Q_d` Bound, ALL `d ≥ 63`, ALL `1 ≤ k ≤ d / 2`):**
+`|(hStar_Q d).eval (trigPoint d k) / (1 + (trigRatio d k)^(d + 1))^(d + 1)|`
+  `< (1 / (d + 1)) * (sin((k + 1)π/(d + 1)) / sin(π/(d + 1)))^(d + 1)`. -/
+theorem lemmaB_upper_bound {d k : ℕ} (hd : 63 ≤ d) (hk1 : 1 ≤ k) (hk2 : k ≤ d / 2) :
+    let n : ℕ := d + 1
+    let r : ℝ := trigRatio d k
+    let L₀ : ℝ := (Real.sin (((k + 1 : ℕ) : ℝ) * Real.pi / (n : ℝ)) /
+      Real.sin (Real.pi / (n : ℝ))) ^ n
+    |(hStar_Q d).eval (trigPoint d k) / (1 + r ^ n) ^ n| < (1 / (n : ℝ)) * L₀ := by
+  intro n r L₀
+  have h1 := lemmaB_exp_upper_bound hd hk1 hk2
+  have hn_pos : (0 : ℝ) < (n : ℝ) := by positivity
   have hL0_pos : 0 < L₀ := by
-    have h1 : 0 < Real.sin (((k + 1 : ℕ) : ℝ) * Real.pi / (n : ℝ)) :=
+    have h1s : 0 < Real.sin (((k + 1 : ℕ) : ℝ) * Real.pi / (n : ℝ)) :=
       Real.sin_pos_of_pos_of_lt_pi (by positivity) (by
         rw [div_lt_iff₀ hn_pos]
         have hk1n : ((k + 1 : ℕ) : ℝ) < (n : ℝ) := by exact_mod_cast (by omega : k + 1 < n)
         nlinarith only [hk1n, Real.pi_pos])
-    have h2 : 0 < Real.sin (Real.pi / (n : ℝ)) :=
+    have h2s : 0 < Real.sin (Real.pi / (n : ℝ)) :=
       Real.sin_pos_of_pos_of_lt_pi (by positivity) (by
         rw [div_lt_iff₀ hn_pos]
         have hn1 : (1 : ℝ) < (n : ℝ) := by exact_mod_cast (by omega : 1 < n)
         nlinarith only [hn1, Real.pi_pos])
     dsimp [L₀]; positivity
-  rw [abs_mul, abs_of_pos hsqrt_rn_pos] at hmain_le
-  have hlt : Real.sqrt (r ^ n) * |(hStar_Q d).eval (trigPoint d k) / (1 + r ^ n) ^ n| <
-      Real.sqrt (r ^ n) * ((1 / (n : ℝ)) * L₀) := by
-    calc Real.sqrt (r ^ n) * |(hStar_Q d).eval (trigPoint d k) / (1 + r ^ n) ^ n|
-        ≤ (2 : ℝ) / 5 * ((2 / (n : ℝ)) * (((97 : ℝ) / 100 * (n : ℝ)) / R) ^ n) := hmain_le
-      _ ≤ (2 : ℝ) / 5 * ((2 / (n : ℝ)) * (Real.sqrt (r ^ n) * L₀)) := by gcongr
-      _ = (4 : ℝ) / 5 * (Real.sqrt (r ^ n) * ((1 / (n : ℝ)) * L₀)) := by ring
-      _ < 1 * (Real.sqrt (r ^ n) * ((1 / (n : ℝ)) * L₀)) := by
-          have : 0 < Real.sqrt (r ^ n) * ((1 / (n : ℝ)) * L₀) := by positivity
-          linarith
-      _ = Real.sqrt (r ^ n) * ((1 / (n : ℝ)) * L₀) := one_mul _
-  exact lt_of_mul_lt_mul_left hlt hsqrt_rn_pos.le
+  have hE_le1 : Real.exp (-((529 : ℝ) / 3200 * ((d : ℝ) - 63))) ≤ 1 := by
+    rw [Real.exp_le_one_iff]
+    have hdR : (63 : ℝ) ≤ (d : ℝ) := by exact_mod_cast hd
+    nlinarith only [hdR]
+  have hpos : 0 < (1 / (n : ℝ)) * L₀ := by positivity
+  calc |(hStar_Q d).eval (trigPoint d k) / (1 + r ^ n) ^ n|
+      ≤ (4 : ℝ) / 5 * Real.exp (-((529 : ℝ) / 3200 * ((d : ℝ) - 63))) * ((1 / (n : ℝ)) * L₀) := h1
+    _ ≤ (4 : ℝ) / 5 * 1 * ((1 / (n : ℝ)) * L₀) := by gcongr
+    _ < (1 / (n : ℝ)) * L₀ := by linarith only [hpos]
 
 /-! ## 6. Main Asymptotic Theorem (`ALL d ≥ 63`) -/
 
