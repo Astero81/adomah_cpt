@@ -6,6 +6,8 @@
 \usepackage{mathtools}
 \usepackage{booktabs}
 \usepackage{array}
+\usepackage{enumitem}
+\usepackage{microtype}
 \usepackage{hyperref}
 \usepackage[margin=1in]{geometry}
 \usepackage{lmodern}
@@ -34,123 +36,832 @@
 \newcommand{\N}{\mathbb{N}}
 \newcommand{\Vol}{\operatorname{Vol}}
 \newcommand{\intrel}{\operatorname{int}}
+\newcommand{\sgn}{\operatorname{sgn}}
 
-\title{\textbf{Real-Rootedness, Strict \texorpdfstring{$\gamma$}{gamma}-Positivity, and a Semi-Infinite Pencil Theorem for the Non-Convex Ehrhart \texorpdfstring{$h^*$}{h*}-Polynomial of the Stellated \texorpdfstring{$d$}{d}-Simplex}}
+\title{\textbf{A Two-Sided Asymptotic Root-Signature Phase Transition,\\ Quantitative Dominance, and Strict \texorpdfstring{$\gamma$}{gamma}-Positivity\\ for the Non-Convex Ehrhart \texorpdfstring{$h^*$}{h*}-Pencil of the Stellated \texorpdfstring{$d$}{d}-Simplex}}
 
-\author{Alex Kauts\thanks{ORCID: \href{https://orcid.org/0009-0001-3498-2271}{\texttt{0009-0001-3498-2271}}. Formal verification repository: \url{https://github.com/Astero81/adomah_cpt}; Zenodo archive: \href{https://doi.org/10.5281/zenodo.25787400}{\texttt{doi:10.5281/zenodo.25787400}}.}}
+\author{Alex Kauts\thanks{ORCID: \href{https://orcid.org/0009-0001-3498-2271}{\texttt{0009-0001-3498-2271}}. Formal verification artifact (\texttt{v3-ehrhart} branch): \url{https://github.com/Astero81/adomah_cpt/tree/v3-ehrhart}; Zenodo archive: \href{https://doi.org/10.5281/zenodo.25787400}{\texttt{doi:10.5281/zenodo.25787400}}.}}
 
-\date{December 30, 2026}
+\date{December 31, 2026}
 
 \begin{document}
 
 \maketitle
 
 \begin{abstract}
-Let $T_+^{(d)} = \{x \in \R_{\ge 0}^{d+1} : \sum_{i=0}^d x_i = d+1\}$ be the canonical integer-centered $d$-simplex with barycenter $\mathbf{1} = (1,\dots,1) \in \Z^{d+1}$, let $-T_+^{(d)} = 2\mathbf{1} - T_+^{(d)}$ be its central inversion, let $Q_d = T_+^{(d)} \cap (-T_+^{(d)}) = \{x \in [0,2]^{d+1} : \sum_{i=0}^d x_i = d+1\}$ be the central core polytope (equivalently the central slice $\mathcal{R}_{d+1,(2,\dots,2)}$ of the prism $[0,2]^{d+1}$), and let $\Sigma_d = T_+^{(d)} \cup (-T_+^{(d)})$ be the non-convex \emph{stellated $d$-simplex} (generalizing the 3D stella octangula $\Sigma_3$). We prove three all-dimension theorems for every $d \ge 1$, together with a complete, zero-trust Lean~4 formalization verified across six independent proof checkers:
-\begin{enumerate}
-  \item \textbf{Integrality, Reflexivity, and Defect-Free Palindromicity (Theorem~\ref{thm:geom}):} For all $d \ge 1$, $\dim(Q_d) = d$, every extreme point of $Q_d$ lies in $\{0,1,2\}^{d+1}$, both $T_+^{(d)}$ and $Q_d$ are reflexive lattice polytopes, and the non-convex Ehrhart $h^*$-polynomial satisfies the defect-free inclusion--exclusion identity $h^*(\Sigma_d; z) = 2h^*(T_+^{(d)}; z) - h^*(Q_d; z)$, which is palindromic of degree $d$. For $d \ge 2$, the protruding-ray complement $R_d = T_+^{(d)} \setminus Q_d$ satisfies $h^*(R_d; z) = z\,\tilde{h}^*(R_d; z)$ with $\tilde{h}^*(R_d; z)$ palindromic of degree $d-2$.
-  \item \textbf{Centered Positivity and Elementary Ehrhart Positivity of $Q_d$ (Theorem~\ref{thm:Qpos}):} For all $d \ge 1$, the centered Ehrhart polynomial admits the parity-matched expansion
+Let $T_+^{(d)} = \{x \in \R_{\ge 0}^{d+1} : \sum_{i=0}^d x_i = d+1\}$ be the canonical integer-centered $d$-simplex with barycenter $\mathbf{1} = (1,\dots,1) \in \Z^{d+1}$, let $-T_+^{(d)} = 2\mathbf{1} - T_+^{(d)}$ be its central inversion, let $Q_d = T_+^{(d)} \cap (-T_+^{(d)}) = \{x \in [0,2]^{d+1} : \sum_{i=0}^d x_i = d+1\}$ be the central core polytope (equivalently, the central prism slice $\mathcal{R}_{d+1,(2,\dots,2)}$), and let $\Sigma_d = T_+^{(d)} \cup (-T_+^{(d)})$ be the non-convex \emph{stellated $d$-simplex} generalizing the three-dimensional stella octangula $\Sigma_3$. For each real parameter $\lambda \in \R$, consider the palindromic degree-$d$ Ehrhart $h^*$-pencil
+\[
+  h^*_\lambda(z) := (1-\lambda)\,h^*(Q_d; z) + \lambda\,h^*(T_+^{(d)}; z).
+\]
+We establish a self-contained analytic and combinatorial theory of this family in every dimension $d \ge 1$, together with a complete zero-trust Lean~4 formalization (\texttt{v4.37.1}) independently verified across six proof checkers:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Geometry, Integrality, Reflexivity, and Defect-Free Palindromicity (Theorem~\ref{thm:geom}):} For all $d \ge 1$, $\dim(Q_d) = d$, all vertices of $Q_d$ lie in $\{0,1,2\}^{d+1}$, both $T_+^{(d)}$ and $Q_d$ are reflexive lattice polytopes, $h^*(\Sigma_d; z) = 2h^*(T_+^{(d)}; z) - h^*(Q_d; z)$ is palindromic of degree $d$ with no $(1-z)^{d-e}$ dimension defect, and for $d \ge 2$ the protruding-ray complement $R_d = T_+^{(d)} \setminus Q_d$ satisfies $h^*(R_d; z) = z\,\tilde{h}^*(R_d; z)$ with $\tilde{h}^*(R_d; z)$ palindromic of degree $d-2$.
+  \item \textbf{Centered Positivity and Dirichlet--Sinc Bounds for $Q_d$ (Theorem~\ref{thm:Qpos}):} For all $d \ge 1$, the centered Ehrhart polynomial $L_{Q_d}(s - \tfrac{1}{2}) = \sum_{m=0}^{\lfloor d/2 \rfloor} q_{d,m}\, s^{d-2m}$ has strictly positive coefficients $q_{d,m}$ evaluated explicitly by Dirichlet--Sinc integrals $\int_0^\infty \xi^{-p}\sin^{d+1}\xi\,d\xi \in (0,2]$. This strengthens monomial Ehrhart positivity of $Q_d$ and supplies uniform upper bounds $q_{d,m} \le \frac{4\cdot 2^d(d-2m)!}{\pi\, d!}\,e_m(d)$.
+  \item \textbf{All-Dimension Semi-Infinite Pencil Real-Rootedness (Theorem~\ref{thm:pencil}):} For \emph{every} $d \ge 1$ and \emph{every} $\lambda \ge 1$, $h^*_\lambda(z)$ has $d$ distinct strictly negative real roots and is strictly $\gamma$-positive; in particular, so are the non-convex stellated simplex $h^*(\Sigma_d; z)$ ($\lambda = 2$, all $d \ge 1$) and the reduced ray polynomial $\tilde{h}^*(R_d; z)$ (all $d \ge 2$).
+  \item \textbf{Quantitative Dominance, Volume Ratio Decay, and Gamma Sign Structure (Theorems~\ref{thm:decay}--\ref{thm:gammasign}):} At explicit trigonometric test points $z_k = -(\sin\frac{k\pi}{d+1}/\sin\frac{(k+1)\pi}{d+1})^{d+1}$ ($d \ge 63$, $1 \le k \le \lfloor d/2 \rfloor$), we prove $(-1)^k h^*(T_+^{(d)}; z_k) > 0$ and the explicit exponential dominance bound
   \[
-    L_{Q_d}\!\left(s - \tfrac{1}{2}\right) = \sum_{m=0}^{\lfloor d/2 \rfloor} q_{d,m}\, s^{d-2m},
-    \qquad
-    0 < q_{d,m} \le \frac{4\cdot 2^d\,(d-2m)!}{\pi\,d!}\, e_m\!\left(\left(\tfrac{d-1}{2}\right)^2,\dots\right),
+    \left|\frac{h^*(Q_d; z_k)}{h^*(T_+^{(d)}; z_k)}\right| \le \frac{4}{5}\exp\!\left(-\frac{529}{3200}(d - 63)\right).
   \]
-  evaluated via the exact Dirichlet--Sinc integral identity $\int_0^\infty \xi^{-p}\sin^{d+1}\xi\,d\xi \in (0,2]$. In particular, every monomial coefficient of $L_{Q_d}(t)$ is strictly positive for all $d \ge 1$.
-  \item \textbf{Semi-Infinite Pencil Real-Rootedness and Strict $\gamma$-Positivity (Theorem~\ref{thm:main}):} For \emph{every} $d \ge 1$ and \emph{every} real parameter $\lambda \ge 1$, the $1$-parameter Ehrhart $h^*$-pencil
-  \[
-    h^*_\lambda(z) := (1-\lambda)\,h^*(Q_d; z) + \lambda\,h^*(T_+^{(d)}; z)
-  \]
-  has $d$ distinct strictly negative real roots and a strictly positive $\gamma$-vector. Specializing to $\lambda = 2$ proves that the non-convex Ehrhart $h^*$-polynomial $h^*(\Sigma_d; z)$ is real-rooted and strictly $\gamma$-positive for all $d \ge 1$; the same sign-alternating test points directly establish the analogous strict conclusion for the $\lambda \to \infty$ boundary $\tilde{h}^*(R_d; z)$ for all $d \ge 2$.
+  In parallel, the exact normalized volume ratio satisfies $\rho_d := h^*(Q_d; 1)/h^*(T_+^{(d)}; 1) = d!\,q_{d,0}/(d+1)^d \le \frac{4}{\pi}\sqrt{d+1}\,(2/e)^d \to 0$. Moreover, for any degree-$d$ palindromic polynomial ($d \ge 2$) with $P(0) > 0$ and mixed root signature $(d-2, 2, 0)$ ($d-2$ negative roots and a reciprocal positive pair $u \in (0,1)$, $u^{-1} > 1$), the unique $\gamma$-expansion necessarily has strictly negative top coefficient $\gamma_{\lfloor d/2 \rfloor} < 0$.
+  \item \textbf{Two-Sided Asymptotic Root-Signature Phase Transition (Theorem~\ref{thm:phase}):} For \emph{every} fixed $\lambda \neq 0$, the pencil $h^*_\lambda(z)$ is eventually real-rooted with a sharp asymptotic signature transition across $\lambda = 0$:
+  \begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+    \item If $\lambda > 0$, then for all sufficiently large $d \ge d_0(\lambda)$, $h^*_\lambda(z)$ has root signature $(d, 0, 0)$ ($d$ distinct strictly negative real roots) and is strictly $\gamma$-positive.
+    \item If $\lambda < 0$, then for all sufficiently large $d \ge d_1(\lambda)$, $h^*_\lambda(z)$ has root signature $(d-2, 2, 0)$ ($d-2$ distinct negative roots and $2$ distinct positive reciprocal roots) and satisfies $\gamma_{\lfloor d/2 \rfloor}(h^*_\lambda) < 0$.
+  \end{itemize}
 \end{enumerate}
-The proof splits cleanly at $n = d + 1 = 64$: for all $d \ge 63$, we construct explicit trigonometric test points $z_k = -(\sin\frac{k\pi}{n}/\sin\frac{(k+1)\pi}{n})^n$ ($1 \le k \le \lfloor d/2 \rfloor$) and prove that constructive multisection interference in $h^*(T_+^{(d)}; z_k)$ strictly dominates an exponentially small Poisson/cotangent bound on $|h^*(Q_d; z_k)|$; for $1 \le d \le 62$, exact dyadic witnesses $z_k = -p_k / 2^{b_k}$ ($1 \le p_k \le 9$, $0 \le b_k \le 63$) are certified inside Lean's kernel via pure $\N$-arithmetic reflection without \texttt{native\_decide}. We explicitly separate the open regime $\lambda \in [0, 1)$, which includes the central $r=2$ case of the Ferroni--McGinnis real-rootedness conjecture ($\lambda = 0$).
+The central value $\lambda = 0$ (the polytope $Q_d = \mathcal{R}_{d+1,(2,\dots,2)}$) remains an open instance of Conjecture~5.12 of Ferroni and McGinnis. We also exhibit exact finite-dimension phase diagnostics for $d = 2, \dots, 10$, revealing a shrinking complex-root window $(\lambda_{\mathrm{vol}}(d), \lambda_{\gamma,\mathrm{top}}(d)) \subset (-\infty, 0)$ between the two real-rooted regimes.
 \end{abstract}
 
 \noindent\textbf{MSC 2020:} 52B20, 05A15, 26C10, 05A20, 68V20.\\
-\textbf{Keywords:} Ehrhart theory, non-convex polyhedral complexes, stellated simplex, real-rooted polynomials, $\gamma$-positivity, Ehrhart positivity, Lean~4 formal verification.
+\textbf{Keywords:} Ehrhart theory, non-convex polyhedral complexes, stellated simplex, real-rooted polynomials, root-signature phase transition, $\gamma$-positivity, Ehrhart positivity, Lean~4 formal verification.
 
+\tableofcontents
+
+% ============================================================================
 \section{Introduction}
+% ============================================================================
 
-The real-rootedness and $\gamma$-positivity of Ehrhart $h^*$-polynomials of reflexive lattice polytopes sit at the intersection of enumerative combinatorics, discrete geometry, and tropical/algebraic geometry (see Gal~\cite{Gal2005}, Br\"and\'en~\cite{Branden2015}, Athanasiadis~\cite{Athanasiadis2018}, and Ferroni--Higashitani~\cite{FerroniHigashitani2024}). Whereas Gal's conjecture and the recent realizability theorem of Guo--Kang~\cite{GuoKang2026} address face $h$-vectors of simplicial convex polytopes, Ehrhart $h^*$-polynomials of \emph{non-convex} lattice polyhedral complexes are far less understood: even when a non-convex complex $\Sigma = P_1 \cup P_2$ is centrally symmetric, inclusion--exclusion
+The study of real-rootedness, unimodality, and $\gamma$-positivity of Ehrhart $h^*$-polynomials of reflexive lattice polytopes sits at the crossroads of enumerative combinatorics, discrete geometry, and algebraic geometry (see Gal~\cite{Gal2005}, Br\"and\'en~\cite{Branden2015}, Athanasiadis~\cite{Athanasiadis2018}, and Ferroni--Higashitani~\cite{FerroniHigashitani2024}). When a lattice polytope $P \subset \R^N$ of dimension $d$ is reflexive, Hibi's palindromic theorem guarantees that $h^*(P; z) = z^d h^*(P; 1/z)$, so its $h^*$-polynomial expands uniquely in the symmetric $\gamma$-basis $\{z^j (1+z)^{d-2j}\}_{0 \le j \le \lfloor d/2 \rfloor}$. Whenever all roots of $h^*(P; z)$ are real and negative, the $\gamma$-coefficients are automatically nonnegative (and strictly positive if the roots are distinct and $h^*(P;0) > 0$).
+
+For \emph{non-convex} lattice polyhedral complexes $\Sigma = P_1 \cup P_2$, however, even the basic structural foundations of Ehrhart theory can break down. Inclusion--exclusion gives
 \[
-  L_\Sigma(t) = L_{P_1}(t) + L_{P_2}(t) - L_{P_1 \cap P_2}(t)
+  L_\Sigma(t) = L_{P_1}(t) + L_{P_2}(t) - L_{P_1 \cap P_2}(t),
 \]
-can fail to preserve integrality of $P_1 \cap P_2$, introduce $(1-z)^{d-e}$ dimension defects whenever $e = \dim(P_1 \cap P_2) < d$, destroy palindromicity, or break real-rootedness.
+but in general: (i) the intersection $P_1 \cap P_2$ of two lattice polytopes need not be a lattice polytope; (ii) if $e := \dim(P_1 \cap P_2) < d$, passing to $h^*$-polynomials introduces a dimension-defect factor $(1 - z)^{d-e}$ via $h^*(\Sigma; z) = h^*(P_1; z) + h^*(P_2; z) - (1-z)^{d-e} h^*(P_1 \cap P_2; z)$; (iii) central symmetry of $\Sigma$ does not by itself guarantee palindromicity of $h^*(\Sigma; z)$; and (iv) taking affine differences of real-rooted polynomials frequently destroys real-rootedness.
 
-Motivated by the 3D stellated octahedron (stella octangula) geometry underlying the bipartite ADOMAH complex~\cite{Kauts2026}, we study the canonical $d$-dimensional \emph{stellated $d$-simplex} $\Sigma_d = T_+^{(d)} \cup (-T_+^{(d)})$ for arbitrary $d \ge 1$. Here all three geometric obstructions vanish simultaneously: the intersection $Q_d = T_+^{(d)} \cap (-T_+^{(d)})$ is full-dimensional ($\dim Q_d = d$), lattice-integral (all vertices in $\{0,1,2\}^{d+1}$), and reflexive alongside $T_+^{(d)}$. Consequently, $h^*(\Sigma_d; z) = 2h^*(T_+^{(d)}; z) - h^*(Q_d; z)$ is an authentic palindromic degree-$d$ polynomial for every $d \ge 1$.
+Motivated by the three-dimensional stellated octahedron (stella octangula) geometry arising in the bipartite ADOMAH complex $\mathcal{K}(\mathcal{S}_{2m})$~\cite{Kauts2026}, we investigate the canonical $d$-dimensional \emph{stellated $d$-simplex} $\Sigma_d = T_+^{(d)} \cup (-T_+^{(d)})$ for arbitrary $d \ge 1$. Here $T_+^{(d)} = (d+1)\Delta_d$ is the $(d+1)$-st dilate of the standard unimodular $d$-simplex centered at the lattice point $\mathbf{1} = (1,\dots,1) \in \Z^{d+1}$, and $-T_+^{(d)} = 2\mathbf{1} - T_+^{(d)}$ is its central inversion. In this family all three geometric obstructions vanish simultaneously: the core $Q_d = T_+^{(d)} \cap (-T_+^{(d)}) = \{x \in [0,2]^{d+1} : \sum x_i = d+1\}$ is full-dimensional ($\dim Q_d = d$), lattice-integral (every extreme point lies in $\{0,1,2\}^{d+1}$), and reflexive alongside $T_+^{(d)}$. Thus the non-convex $h^*$-polynomial $h^*(\Sigma_d; z) = 2 h^*(T_+^{(d)}; z) - h^*(Q_d; z)$ is genuinely palindromic of degree $d$ for every $d \ge 1$, and embeds naturally into the $1$-parameter palindromic affine pencil
+\[
+  h^*_\lambda(z) := (1-\lambda)\,h^*(Q_d; z) + \lambda\,h^*(T_+^{(d)}; z), \qquad \lambda \in \R,
+\]
+interpolating among $Q_d$ ($\lambda = 0$), $T_+^{(d)}$ ($\lambda = 1$), the non-convex stellated simplex $\Sigma_d$ ($\lambda = 2$), and, in the projective limit $\lambda \to \infty$, the non-convex protruding-ray complement $R_d = T_+^{(d)} \setminus Q_d$.
 
-Our main discovery is that real-rootedness and strict $\gamma$-positivity hold not merely for the isolated non-convex union $\Sigma_d$ ($\lambda = 2$), nor merely for small dimensions, but unconditionally across the entire semi-infinite affine pencil $h^*_\lambda(z) = (1-\lambda)h^*(Q_d; z) + \lambda h^*(T_+^{(d)}; z)$ for \emph{all} $d \ge 1$ and \emph{all} $\lambda \ge 1$, as well as for the non-convex protruding-ray complement $R_d = T_+^{(d)} \setminus Q_d$ for \emph{all} $d \ge 2$.
+The central finding of this paper is that $h^*_\lambda(z)$ exhibits not merely real-rootedness at the isolated point $\lambda = 2$ or on the semi-infinite ray $\lambda \ge 1$, but a \emph{two-sided asymptotic real-rootedness and root-signature phase transition} across $\lambda = 0$ as $d \to \infty$:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item For every fixed $\lambda > 0$ and all sufficiently large $d \ge d_0(\lambda)$, $h^*_\lambda(z)$ has $d$ distinct strictly negative real roots—signature $(d, 0, 0)$—and is strictly $\gamma$-positive (Theorem~\ref{thm:phase}(1)); for $\lambda \ge 1$, this holds in \emph{every} dimension $d \ge 1$ without exception (Theorem~\ref{thm:pencil}).
+  \item For every fixed $\lambda < 0$ and all sufficiently large $d \ge d_1(\lambda)$, $h^*_\lambda(z)$ is \emph{still real-rooted with $d$ distinct real roots}, but its root signature flips to $(d-2, 2, 0)$: $d-2$ distinct strictly negative roots together with a reciprocal positive pair $u \in (0,1)$ and $u^{-1} \in (1,\infty)$ (Theorem~\ref{thm:phase}(2)). Exactly this positive reciprocal pair accounts for the strictly negative top $\gamma$-coefficient $\gamma_{\lfloor d/2 \rfloor}(h^*_\lambda) < 0$ (Theorem~\ref{thm:gammasign}).
+\end{itemize}
 
-\section{Definitions and Main Results}
+\subsection{Positioning Against Existing Literature}
 
-\begin{definition}[Simplex $T_+^{(d)}$, Core $Q_d$, Stellated Union $\Sigma_d$, and Rays $R_d$]
-Fix an integer $d \ge 1$ and set $n := d + 1$. Inside the affine hyperplane $H_d = \{x \in \R^n : \sum_{i=0}^d x_i = n\}$, define:
+To delineate precisely what is new and what rests on known results, we compare our theorems with the current literature (as of December~2026):
+
+\begin{enumerate}[leftmargin=*,itemsep=3pt]
+  \item \textbf{Veronese constructions and $h^*(T_+^{(d)}; z)$ (\cite{Jochemko2018,AthanasiadisWagner2026}):}
+  Because $T_+^{(d)} = (d+1)\Delta_d$, the standalone real-rootedness of $h^*(T_+^{(d)}; z)$ is \emph{not} new: Jochemko~\cite{Jochemko2018} proved that the $r$-th Veronese $h^*$-polynomial $h^*(rP; z)$ has distinct negative real roots whenever $r \ge \min\{\deg h^*(P) + 1, d\}$ (which holds for $P = \Delta_d$ already at $r \ge 1$), and Athanasiadis and Wagner~\cite{AthanasiadisWagner2026} unified Veronese sections via fully interlacing matrices of formal power series. What those qualitative theorems do \emph{not} supply is an explicit quantitative lower bound on $|h^*(T_+^{(d)}; z_k)|$ at canonical test points strong enough to absorb an affine perturbation by $(1-\lambda)h^*(Q_d; z_k)$. Our constructive-interference lower bound (Lemma~\ref{lem:A}) combined with the exponentially small core bound (Lemma~\ref{lem:Bprime}) yields the explicit uniform dominance ratio $\varepsilon_d \le \frac{4}{5}\exp(-\frac{529}{3200}(d - 63))$ for all $d \ge 63$ (Theorem~\ref{thm:decay}), which is the engine behind Theorems~\ref{thm:pencil} and~\ref{thm:phase}.
+
+  \item \textbf{Monomial vs.\ centered Ehrhart positivity of $Q_d$ (Ferroni--McGinnis~\cite{FerroniMcGinnis2025}):}
+  The core polytope $Q_d$ coincides with the central prism slice $\mathcal{R}_{d+1,(2,\dots,2)}$, where for $\mathbf{c} \in \Z_{>0}^n$ and $0 < k < \sum_i c_i$,
+  \[
+    \mathcal{R}_{k,\mathbf{c}} := \left\{x \in \prod_{i=1}^n [0, c_i] : \sum_{i=1}^n x_i = k\right\}.
+  \]
+  Ferroni and McGinnis~\cite[Theorems~1.1 and~1.2]{FerroniMcGinnis2025} proved combinatorially (via weighted permutations) that every $\mathcal{R}_{k,\mathbf{c}}$ is monomial Ehrhart-positive. Thus ordinary monomial Ehrhart positivity of $Q_d$ is already a special case of~\cite{FerroniMcGinnis2025}. By contrast, Theorem~\ref{thm:Qpos} proves the strictly stronger \emph{centered positivity} $q_{d,m} > 0$ in the shifted expansion $L_{Q_d}(s - \tfrac{1}{2}) = \sum_{m=0}^{\lfloor d/2 \rfloor} q_{d,m} s^{d-2m}$, via an elementary Dirichlet--Sinc integral identity that yields the explicit upper bound~\eqref{eq:qbounds} needed for both Lemma~\ref{lem:Bprime} and the Volume Ratio Decay Lemma (Theorem~\ref{thm:decay}).
+
+  \item \textbf{Parametric families of real-rooted $h^*$-polynomials (Br\"and\'en~\cite{Branden2015}, Cao--Fu~\cite{CaoFu2026}):}
+  Convex combinations and interlacing pencils of real-rooted polynomials are classical tools in algebraic combinatorics (see~\cite{Branden2015}), recently applied to matroidal and order-polytope $h^*$-polynomials by Cao and Fu~\cite{CaoFu2026}. Notice, however, that interlacing criteria govern \emph{convex} combinations ($\lambda \in [0,1]$) once both endpoints are known to be real-rooted and interlacing. Here, real-rootedness of the endpoint $\lambda = 0$ ($Q_d$) is open for general $d$; nevertheless, quantitative analytic dominance establishes unconditional all-dimension real-rootedness on the \emph{non-convex} ray $\lambda \ge 1$ (including $\lambda = 2$ and $\lambda \to \infty$), asymptotic all-negative real-rootedness for every fixed $\lambda \in (0, 1)$, and an asymptotic real-rooted mixed-signature phase $(d-2, 2, 0)$ for every fixed $\lambda < 0$.
+
+  \item \textbf{Face $h$-vectors vs.\ Ehrhart $h^*$-polynomials (Guo--Kang~\cite{GuoKang2026}):}
+  Guo and Kang~\cite{GuoKang2026} recently proved that every monic palindromic real-rooted polynomial with nonnegative integer coefficients occurs as the face $h$-polynomial of a simplicial convex polytope. That theorem pertains to face $h$-vectors of simplicial convex polytopes, not to Ehrhart $h^*$-polynomials of non-convex polyhedral unions, and does not imply our results.
+
+  \item \textbf{Ferroni--McGinnis Conjecture~5.12 and hypersimplices (Adiprasito--Zhang~\cite{AdiprasitoZhang2026}):}
+  Ferroni and McGinnis~\cite[Conjecture~5.12 and \S5.3]{FerroniMcGinnis2025} conjectured that $h^*(\mathcal{R}_{k,\mathbf{c}}; z)$ is real-rooted for all $\mathbf{c} \in \Z_{>0}^n$ and $k > 0$, with interlacing under the splitting $(c_1,\dots,c_n) \mapsto (c_1,\dots,c_{n-1}, c_n - 1, 1)$. For hypersimplices ($\mathbf{c} = (1,\dots,1)$), Adiprasito and Zhang~\cite{AdiprasitoZhang2026} recently established unimodality, simplicity and negativity of roots in rank~$3$, and eventual real-rootedness in every fixed rank. Our core $Q_d = \mathcal{R}_{d+1,(2,\dots,2)}$ sits at $\lambda = 0$ of the pencil $h^*_\lambda$, where the problem remains open in general dimension; our Theorem~\ref{thm:phase} shows that $\lambda = 0$ is precisely the asymptotic phase-transition point separating $(d, 0, 0)$ from $(d-2, 2, 0)$.
+\end{enumerate}
+
+% ============================================================================
+\section{Definitions, Root Signatures, and Statements of Main Results}
+% ============================================================================
+
+\begin{definition}[Simplex $T_+^{(d)}$, Core $Q_d$, Stellated Union $\Sigma_d$, and Rays $R_d$]\label{def:polytopes}
+Fix an integer $d \ge 1$ and set $n := d + 1$. Inside the affine hyperplane $H_d := \{x \in \R^n : \sum_{i=0}^d x_i = n\}$, define:
 \begin{align*}
-  T_+^{(d)} &:= \left\{x \in H_d : x_i \ge 0 \ \forall i\right\}, &
-  -T_+^{(d)} &:= \left\{x \in H_d : x_i \le 2 \ \forall i\right\} = 2\mathbf{1} - T_+^{(d)}, \\
-  Q_d &:= T_+^{(d)} \cap (-T_+^{(d)}) = \left\{x \in H_d : 0 \le x_i \le 2 \ \forall i\right\}, &
-  \Sigma_d &:= T_+^{(d)} \cup (-T_+^{(d)}), \quad
-  R_d := T_+^{(d)} \setminus Q_d.
+  T_+^{(d)} &:= \{x \in H_d : x_i \ge 0 \text{ for all } i\}, \\
+  -T_+^{(d)} &:= \{x \in H_d : x_i \le 2 \text{ for all } i\} = 2\mathbf{1} - T_+^{(d)}, \\
+  Q_d &:= T_+^{(d)} \cap (-T_+^{(d)}) = \{x \in H_d : 0 \le x_i \le 2 \text{ for all } i\}, \\
+  \Sigma_d &:= T_+^{(d)} \cup (-T_+^{(d)}), \qquad R_d := T_+^{(d)} \setminus Q_d.
 \end{align*}
-For each integer dilation $t \ge 0$, write $L_P(t) := |(t \cdot P) \cap \Z^n|$ and define the $h^*$-polynomial $h^*(P; z) = \sum_{k=0}^d h^*_k(P) z^k \in \Z[z]$ via
+For each integer dilation $t \in \N$, define the lattice-point count $L_P(t) := |(t \cdot P) \cap \Z^n|$ and the $h^*$-polynomial $h^*(P; z) = \sum_{k=0}^d h^*_k(P) z^k \in \Z[z]$ by
 \[
   h^*_k(P) := \sum_{i=0}^k (-1)^{k-i} \binom{d+1}{k-i} L_P(i),
   \qquad\text{so that}\qquad
   \sum_{t=0}^\infty L_P(t) z^t = \frac{h^*(P; z)}{(1 - z)^{d+1}} \quad (|z| < 1).
 \]
-For any real $\lambda$, define the $1$-parameter pencil $h^*_\lambda(z) := (1-\lambda)\,h^*(Q_d; z) + \lambda\,h^*(T_+^{(d)}; z)$. A degree-$d$ palindromic polynomial $P(z) = z^d P(1/z)$ is \emph{strictly $\gamma$-positive} if $P(z) = \sum_{j=0}^{\lfloor d/2 \rfloor} \gamma_j z^j (1+z)^{d-2j}$ with $\gamma_j > 0$ for all $0 \le j \le \lfloor d/2 \rfloor$.
+For any $\lambda \in \R$, define the $1$-parameter Ehrhart $h^*$-pencil
+\[
+  h^*_\lambda(z) := (1-\lambda)\,h^*(Q_d; z) + \lambda\,h^*(T_+^{(d)}; z).
+\]
 \end{definition}
 
+\begin{definition}[Palindromicity, $\gamma$-Expansion, and Root Signatures]\label{def:sig}
+A polynomial $P \in \R[z]$ is \emph{palindromic of formal degree $d$} if $\deg P \le d$ and $[z^k]P = [z^{d-k}]P$ for all $0 \le k \le d$ (equivalently, $z^d P(z^{-1}) = P(z)$ for all $z \neq 0$). Its \emph{$\gamma$-expansion} is the representation
+\[
+  P(z) = \sum_{j=0}^{\lfloor d/2 \rfloor} \gamma_j\, z^j (1+z)^{d-2j},
+  \qquad\text{with associated $\gamma$-polynomial}\qquad
+  \Gamma_P(u) := \sum_{j=0}^{\lfloor d/2 \rfloor} \gamma_j\, u^j.
+\]
+We say that $P$ is \emph{strictly $\gamma$-positive} if $\gamma_j > 0$ for all $0 \le j \le \lfloor d/2 \rfloor$, and has \emph{strictly negative top $\gamma$-coefficient} if $\gamma_{\lfloor d/2 \rfloor} < 0$ for its (unique, by Lemma~\ref{lem:gamma_unique}) $\gamma$-expansion.
+
+For a real polynomial $P$ of exact degree $d$ (i.e.\ $[z^d]P \neq 0$) with simple roots, write $\operatorname{signature}(P) = (n_-, n_+, 2n_\C)$ where $n_-$ is the number of strictly negative real roots, $n_+$ is the number of strictly positive real roots, and $2n_\C$ is the number of non-real complex roots (counting no roots at $0$ when $P(0) \neq 0$). In particular:
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item $P$ has \emph{all-negative real-rooted signature $(d, 0, 0)$} if there exist $r_1 < \dots < r_d < 0$ with $P(z) = ([z^d]P)\prod_{i=1}^d (z - r_i)$.
+  \item For $d \ge 2$, $P$ has \emph{mixed real-rooted signature $(d-2, 2, 0)$} if $[z^d]P \neq 0$ and there exist $r_1 < \dots < r_{d-2} < 0$ and $u \in (0, 1)$ such that
+  \[
+    P(z) = ([z^d]P)\,(z - u)(z - u^{-1})\prod_{i=1}^{d-2}(z - r_i).
+  \]
+\end{itemize}
+\end{definition}
+
+We now state our main theorems. Complete human proofs are given in Sections~\ref{sec:geom}--\ref{sec:phase}, and every theorem is machine-checked in Lean~4 (Section~\ref{sec:lean}).
+
 \begin{theorem}[Geometry, Integrality, Reflexivity, and Defect-Free Palindromicity]\label{thm:geom}
-For every integer $d \ge 1$ (with $n = d+1$):
-\begin{enumerate}
-  \item \textbf{Full dimension and integrality:} $\mathbf{1} + v \in Q_d$ whenever $\sum_i v_i = 0$ and $\|v\|_\infty \le 1$, so $\dim(Q_d) = d$. Every extreme point of $Q_d$ lies in $\{0,1,2\}^n \subset \Z^n$.
+For every integer $d \ge 1$ (with $n = d + 1$):
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Full dimension and integrality:} $\mathbf{1} \in Q_d \subset H_d$, and $\mathbf{1} + v \in Q_d$ for every $v \in \R^n$ with $\sum_{i=0}^d v_i = 0$ and $\|v\|_\infty \le 1$; hence $\dim(Q_d) = d$. Every extreme point of $Q_d$ lies in $\{0,1,2\}^n \subset \Z^n$.
   \item \textbf{Exact lattice-point counts:} For every $t \in \N$,
   \[
     L_{T_+^{(d)}}(t) = \binom{nt + d}{d}, \qquad
     L_{Q_d}(t) = \sum_{j=0}^{\lfloor d/2 \rfloor} (-1)^j \binom{n}{j} \binom{nt - j(2t+1) + d}{d}_+,
   \]
-  and $L_{\Sigma_d}(t) = 2 L_{T_+^{(d)}}(t) - L_{Q_d}(t)$ (where $\binom{m+d}{d}_+ = 0$ if $m < 0$).
-  \item \textbf{Reflexivity and reciprocity:} For every $t \ge 1$, coordinatewise subtraction $x \mapsto x - \mathbf{1}$ gives bijections $\intrel(t\cdot T_+^{(d)}) \cap \Z^n \cong (t-1)\cdot T_+^{(d)} \cap \Z^n$ and $\intrel(t\cdot Q_d) \cap \Z^n \cong (t-1)\cdot Q_d \cap \Z^n$. The Ehrhart polynomials satisfy $L_P(-x) = (-1)^d L_P(x - 1)$ for $P \in \{T_+^{(d)}, Q_d, \Sigma_d\}$.
-  \item \textbf{Defect-free palindromicity:} $h^*(\Sigma_d; z) = 2 h^*(T_+^{(d)}; z) - h^*(Q_d; z)$ has formal degree $d$ (no $(1-z)^{d-e}$ defect), and $h^*(T_+^{(d)})$, $h^*(Q_d)$, $h^*(\Sigma_d)$, and $h^*_\lambda$ ($\forall \lambda \in \R$) are all palindromic of degree $d$. For all $d \ge 2$, $h^*(R_d; z) = h^*(T_+^{(d)}; z) - h^*(Q_d; z) = z\,\tilde{h}^*(R_d; z)$, where $\tilde{h}^*(R_d; z)$ is palindromic of degree $d-2$.
+  and $L_{\Sigma_d}(t) = 2 L_{T_+^{(d)}}(t) - L_{Q_d}(t)$, where $\binom{m+d}{d}_+ := \binom{m+d}{d}$ for $m \ge 0$ and $0$ for $m < 0$.
+  \item \textbf{Reflexivity and Ehrhart--Macdonald reciprocity:} For every $t \ge 1$, the map $x \mapsto x - \mathbf{1}$ gives bijections $\intrel(t\cdot T_+^{(d)}) \cap \Z^n \cong (t-1)\cdot T_+^{(d)} \cap \Z^n$ and $\intrel(t\cdot Q_d) \cap \Z^n \cong (t-1)\cdot Q_d \cap \Z^n$. The Ehrhart polynomials satisfy $L_P(-x) = (-1)^d L_P(x - 1)$ for all $x \in \R$ and $P \in \{T_+^{(d)}, Q_d, \Sigma_d\}$.
+  \item \textbf{Defect-free palindromicity:} $h^*(\Sigma_d; z) = 2h^*(T_+^{(d)}; z) - h^*(Q_d; z)$ has formal degree $d$ (zero $(1-z)^{d-e}$ defect), and $h^*(T_+^{(d)})$, $h^*(Q_d)$, $h^*(\Sigma_d)$, and $h^*_\lambda$ ($\forall \lambda \in \R$) are all palindromic of degree $d$. For all $d \ge 2$, $h^*(R_d; z) = h^*(T_+^{(d)}; z) - h^*(Q_d; z) = z\,\tilde{h}^*(R_d; z)$ where $\tilde{h}^*(R_d; z)$ is palindromic of degree $d - 2$.
 \end{enumerate}
 \end{theorem}
 
-\begin{theorem}[Centered Positivity and Elementary Ehrhart Positivity of $Q_d$]\label{thm:Qpos}
-For every $d \ge 1$, let $a_i := \frac{d-1}{2} - i$ for $0 \le i < \lfloor d/2 \rfloor$, and let $e_m(d) := \sum_{|S|=m} \prod_{i \in S} a_i^2$ denote the $m$-th elementary symmetric polynomial in $\{a_0^2, \dots, a_{\lfloor d/2 \rfloor - 1}^2\}$. Then the centered Ehrhart polynomial of $Q_d$ satisfies
+\begin{proposition}[Central Reflexive Rigidity of $Q_d$]\label{prop:rigidity}
+Among all prism slices $\mathcal{R}_{k,\mathbf{c}} = \{x \in \prod_{i=0}^d [0, c_i] : \sum_{i=0}^d x_i = k\}$ with $\mathbf{c} \in \Z_{>0}^{d+1}$, $k = d + 1$, and central-symmetry condition $\sum_{i=0}^d c_i = 2k = 2(d+1)$, the central reflection $x \mapsto \mathbf{c} - x$ has fixed point $x_0 = \mathbf{c}/2$. If $\mathcal{R}_{k,\mathbf{c}}$ is reflexive with interior lattice center $x_0 \in \Z_{>0}^{d+1}$, then necessarily $\mathbf{c} = (2, 2, \dots, 2)$, i.e., $\mathcal{R}_{k,\mathbf{c}} = Q_d$.
+\end{proposition}
+
+\begin{proof}
+Since $x_0 = \mathbf{c}/2 \in \Z_{>0}^{d+1}$, each $c_i$ is a positive even integer, so $c_i \ge 2$ for every $0 \le i \le d$. Combining $c_i \ge 2$ with $\sum_{i=0}^d c_i = 2(d+1)$ forces $c_i = 2$ for all $i$.
+\end{proof}
+
+\begin{theorem}[Centered Positivity and Dirichlet--Sinc Bounds for $Q_d$]\label{thm:Qpos}
+For every $d \ge 1$, define symmetric shifts $a_i := \frac{d-1}{2} - i$ ($0 \le i < \lfloor d/2 \rfloor$) and elementary symmetric sums $e_m(d) := \sum_{|S|=m} \prod_{i \in S} a_i^2$. Then the centered Ehrhart polynomial of $Q_d$ has the parity-matched expansion
 \begin{equation}\label{eq:centered}
   L_{Q_d}\!\left(s - \tfrac{1}{2}\right) = \sum_{m=0}^{\lfloor d/2 \rfloor} q_{d,m}\, s^{d-2m},
 \end{equation}
 where for every $0 \le m \le \lfloor d/2 \rfloor$ (with $p := d + 1 - 2m \ge 1$):
-\[
+\begin{equation}\label{eq:qformula}
   q_{d,m} = \begin{cases}
-    \dfrac{2^{d+1}(p-1)!}{\pi\, d!}\, e_m(d) \displaystyle\int_0^\infty \frac{\sin^{d+1}\xi}{\xi^p}\,d\xi & \text{if } p \ge 2, \\[10pt]
-    \dfrac{1}{d!}\, \binom{d}{d/2}\, e_{d/2}(d) & \text{if } p = 1 \text{ ($d$ even, $m = d/2$)}.
+    \dfrac{2^{d+1}(p-1)!}{\pi\, d!}\, e_m(d) \displaystyle\int_0^\infty \frac{\sin^{d+1}\xi}{\xi^p}\,d\xi & \text{if } p \ge 2, \\[11pt]
+    \dfrac{1}{d!}\,\binom{d}{d/2}\, e_{d/2}(d) & \text{if } p = 1 \text{ ($d$ even, $m = d/2$)}.
   \end{cases}
-\]
-Moreover, $\int_0^\infty \xi^{-p}\sin^{d+1}\xi\,d\xi \in (0, 2]$ for all $2 \le p \le d+1$, whence
+\end{equation}
+Moreover, $0 < \int_0^\infty \xi^{-p}\sin^{d+1}\xi\,d\xi \le 2$ for all $2 \le p \le d + 1$, whence
 \begin{equation}\label{eq:qbounds}
   0 < q_{d,m} \le \frac{4\cdot 2^d\,(d-2m)!}{\pi\, d!}\, e_m(d)
   \qquad \forall\, 0 \le m \le \lfloor d/2 \rfloor.
 \end{equation}
-Consequently, writing $L_{Q_d}(t) = \sum_{m=0}^{\lfloor d/2 \rfloor} q_{d,m}(t + \tfrac{1}{2})^{d-2m}$, every monomial coefficient of $L_{Q_d}(t)$ is strictly positive for all $d \ge 1$.
+In particular, every monomial coefficient $[t^k] L_{Q_d}(t)$ ($0 \le k \le d$) is strictly positive for all $d \ge 1$.
 \end{theorem}
 
-\begin{remark}[Relation to Ferroni--McGinnis~\cite{FerroniMcGinnis2025}]
-Monomial Ehrhart positivity for arbitrary slices of rectangular prisms $\mathcal{R}_{k,\mathbf{c}}$ (including $Q_d = \mathcal{R}_{d+1,(2,\dots,2)}$) was established combinatorially via weighted permutations by Ferroni and McGinnis~\cite{FerroniMcGinnis2025}. Theorem~\ref{thm:Qpos} provides an independent, elementary analytic proof of the strictly stronger \emph{centered positivity} $q_{d,m} > 0$, together with the explicit Dirichlet--Sinc integral formula and uniform upper bound~\eqref{eq:qbounds} that drive the asymptotic decay in Lemma~\ref{lem:B}.
-\end{remark}
-
-\begin{theorem}[Main Theorem: Semi-Infinite Pencil Real-Rootedness and Strict $\gamma$-Positivity]\label{thm:main}
+\begin{theorem}[All-Dimension Semi-Infinite Pencil Real-Rootedness and $\gamma$-Positivity]\label{thm:pencil}
 Let $d \ge 1$.
-\begin{enumerate}
-  \item \textbf{Semi-infinite pencil ($\lambda \ge 1$):} For every real $\lambda \ge 1$, the polynomial $h^*_\lambda(z) = (1-\lambda)h^*(Q_d; z) + \lambda h^*(T_+^{(d)}; z)$ has $d$ distinct strictly negative real roots and is strictly $\gamma$-positive.
-  \item \textbf{Non-convex stellated $d$-simplex ($\lambda = 2$):} The non-convex Ehrhart $h^*$-polynomial $h^*(\Sigma_d; z)$ has $d$ distinct strictly negative real roots and is strictly $\gamma$-positive.
-  \item \textbf{Non-convex protruding-ray complement ($d \ge 2$):} For every $d \ge 2$, the reduced ray polynomial $\tilde{h}^*(R_d; z) = h^*(R_d; z)/z$ has $d-2$ distinct strictly negative real roots and is strictly $\gamma$-positive.
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Semi-infinite pencil ($\lambda \ge 1$):} For every real $\lambda \ge 1$, $h^*_\lambda(z)$ has root signature $(d, 0, 0)$ and is strictly $\gamma$-positive.
+  \item \textbf{Non-convex stellated $d$-simplex ($\lambda = 2$):} $h^*(\Sigma_d; z)$ has root signature $(d, 0, 0)$ and is strictly $\gamma$-positive.
+  \item \textbf{Protruding-ray complement ($d \ge 2$):} For every $d \ge 2$, $\tilde{h}^*(R_d; z) = h^*(R_d; z)/z$ has root signature $(d-2, 0, 0)$ and is strictly $\gamma$-positive.
 \end{enumerate}
 \end{theorem}
 
+\begin{theorem}[Quantitative Exponential Dominance and Volume Ratio Decay]\label{thm:decay}
+For each $d \ge 1$ and $1 \le k \le \lfloor d/2 \rfloor$, set $n := d + 1$, $h := \pi / n$, $r_k := \sin(kh)/\sin((k+1)h)$, and $z_k := -r_k^n \in [-1, 0)$.
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Quantitative test-point dominance (Lemma~B$'$):} For every $d \ge 63$ and every $1 \le k \le \lfloor d/2 \rfloor$,
+  \begin{equation}\label{eq:exp_dominance}
+    (-1)^k h^*(T_+^{(d)}; z_k) > 0
+    \qquad\text{and}\qquad
+    \left|h^*(Q_d; z_k)\right| \le \frac{4}{5}\exp\!\left(-\frac{529}{3200}(d - 63)\right)\left|h^*(T_+^{(d)}; z_k)\right|.
+  \end{equation}
+  \item \textbf{Exact volumes and exponential volume-ratio decay (Volume Lemma):} For every $d \ge 0$, $h^*(T_+^{(d)}; 1) = (d+1)^d$. For every $d \ge 1$, $h^*(Q_d; 1) = d!\,q_{d,0} > 0$ and the normalized volume ratio $\rho_d := h^*(Q_d; 1)/h^*(T_+^{(d)}; 1) = \Vol(Q_d)/\Vol(T_+^{(d)})$ obeys
+  \begin{equation}\label{eq:vol_decay}
+    0 < \rho_d \le \frac{4}{\pi}\sqrt{d+1}\left(\frac{2}{e}\right)^d \xrightarrow[d\to\infty]{} 0.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Gamma Sign Theorem from Mixed Root Signature]\label{thm:gammasign}
+Let $d \ge 2$ (even or odd), and let $P \in \R[z]$ be palindromic of degree $d$ with $P(0) > 0$. If $P$ has mixed root signature $(d-2, 2, 0)$, then $P$ admits a unique $\gamma$-expansion and its top coefficient is strictly negative:
+\[
+  \gamma_{\lfloor d/2 \rfloor}(P) < 0.
+\]
+\end{theorem}
+
+\begin{theorem}[Main Theorem: Two-Sided Asymptotic Real-Rootedness Phase Transition]\label{thm:phase}
+For every fixed nonzero real parameter $\lambda \neq 0$, the Ehrhart $h^*$-pencil $h^*_\lambda(z) = (1-\lambda)h^*(Q_d; z) + \lambda h^*(T_+^{(d)}; z)$ is eventually real-rooted with an asymptotic root-signature phase transition across $\lambda = 0$:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Positive phase ($\lambda > 0$):} For every $\lambda > 0$, there exists $d_0(\lambda) \ge 1$ such that for all $d \ge d_0(\lambda)$,
+  \[
+    \operatorname{signature}(h^*_\lambda) = (d, 0, 0)
+    \qquad\text{and}\qquad
+    \gamma_j(h^*_\lambda) > 0 \quad (0 \le j \le \lfloor d/2 \rfloor).
+  \]
+  \item \textbf{Negative phase ($\lambda < 0$):} For every $\lambda < 0$, there exists $d_1(\lambda) \ge 2$ such that for all $d \ge d_1(\lambda)$,
+  \[
+    \operatorname{signature}(h^*_\lambda) = (d - 2, 2, 0)
+    \qquad\text{and}\qquad
+    \gamma_{\lfloor d/2 \rfloor}(h^*_\lambda) < 0.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Asymptotic Scaling of the Dimension Thresholds]\label{rem:scaling}
+Solving the explicit exponential inequalities in Theorem~\ref{thm:decay} shows immediately that the thresholds in Theorem~\ref{thm:phase} satisfy $d_0(\lambda), d_1(\lambda) = O(\log(1/|\lambda|))$ as $|\lambda| \to 0^+$.
+\end{remark}
+
+\begin{example}[Complete Exact Phase Portrait in Dimension $d = 2$]\label{ex:d2}
+For $d = 2$, we have $h^*(T_+^{(2)}; z) = 1 + 7z + z^2 = (1+z)^2 + 5z$ and $h^*(Q_2; z) = 1 + 4z + z^2 = (1+z)^2 + 2z$, so
+\[
+  h^*_\lambda(z) = 1 + (4 + 3\lambda)z + z^2 = (1+z)^2 + (2 + 3\lambda)z,
+  \qquad \gamma_0(\lambda) = 1, \quad \gamma_1(\lambda) = 2 + 3\lambda.
+\]
+Its discriminant is $\Delta(\lambda) = (4 + 3\lambda)^2 - 4 = (3\lambda + 2)(3\lambda + 6) = 9(\lambda + \tfrac{2}{3})(\lambda + 2)$. Thus:
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item For $\lambda > \lambda_{\gamma,\mathrm{top}}(2) = -\tfrac{2}{3}$: $\Delta > 0$, $\gamma_1 > 0$, and $h^*_\lambda$ has signature $(2, 0, 0)$ (two distinct negative real roots).
+  \item At $\lambda = -\tfrac{2}{3}$: $h^*_{-2/3}(z) = (1+z)^2$ has a double root at $z = -1$ and $\gamma_1 = 0$.
+  \item For $-2 < \lambda < -\tfrac{2}{3}$: $\Delta < 0$, $\gamma_1 < 0$, and $h^*_\lambda$ has signature $(0, 0, 2)$ (a complex conjugate pair on the unit circle $|z| = 1$).
+  \item At $\lambda = \lambda_{\mathrm{vol}}(2) = -2$: $h^*_{-2}(z) = 1 - 2z + z^2 = (z-1)^2 = (1+z)^2 - 4z$ has a double positive root at $z = 1$ with $\gamma_1 = -4 < 0$.
+  \item For $\lambda < -2$: $\Delta > 0$, $\gamma_1 < 0$, and $h^*_\lambda$ has signature $(0, 2, 0)$ (a reciprocal positive pair $0 < u < 1 < u^{-1}$).
+\end{itemize}
+This elementary example already illustrates two crucial phenomena: (i) $\gamma_{\lfloor d/2 \rfloor} < 0$ does \emph{not} imply non-real roots (it excludes only \emph{all-negative} real roots, as positive reciprocal pairs contribute negatively to $\gamma_{\lfloor d/2 \rfloor}$); and (ii) for each finite $d \ge 2$, the transition from $(d, 0, 0)$ to $(d-2, 2, 0)$ passes through a narrow complex-root window $(\lambda_{\mathrm{vol}}(d), \lambda_{\gamma,\mathrm{top}}(d)) \subset (-\infty, 0)$ that collapses exponentially onto $\lambda = 0$ as $d \to \infty$ (Section~\ref{sec:numerics}).
+\end{example}
+
+% ============================================================================
+\section{Polytope Geometry, Lattice Counts, and Reflexivity}\label{sec:geom}
+% ============================================================================
+
+\begin{proof}[Proof of Theorem~\ref{thm:geom}]
+Fix $d \ge 1$ and $n = d + 1$.
+
+\medskip\noindent\textbf{(1) Full dimension and integrality.}
+Clearly $\mathbf{1} = (1,\dots,1) \in Q_d \subset H_d$. If $v \in \R^n$ satisfies $\sum_{i=0}^d v_i = 0$ and $|v_i| \le 1$ for all $i$, then $x = \mathbf{1} + v$ satisfies $0 \le x_i \le 2$ and $\sum x_i = n$, so $x \in Q_d$. Since $\{v \in \R^n : \sum v_i = 0\}$ is $d$-dimensional, $\dim(Q_d) = d$.
+
+Now let $x \in Q_d$ be an extreme point. Suppose for contradiction that $x$ has at least two non-boundary coordinates $i \neq j$ with $0 < x_i, x_j < 2$. Choosing $\varepsilon := \frac{1}{2}\min\{x_i, 2 - x_i, x_j, 2 - x_j\} > 0$, the points $x^\pm := x \pm \varepsilon(e_i - e_j)$ lie in $Q_d$, are distinct from $x$, and satisfy $x = \tfrac{1}{2}(x^+ + x^-)$, contradicting extremality. Thus at most one coordinate $x_{i_0}$ lies in $(0, 2)$, while every $x_i$ ($i \neq i_0$) belongs to $\{0, 2\} \subset \Z$. Because $\sum_{i=0}^d x_i = n \in \Z$, it follows that $x_{i_0} = n - \sum_{i \neq i_0} x_i \in \Z \cap (0, 2) = \{1\}$. Hence every coordinate of $x$ lies in $\{0, 1, 2\} \subset \Z$.
+
+\medskip\noindent\textbf{(2) Exact lattice-point counts.}
+For $t \in \N$, $(t\cdot T_+^{(d)}) \cap \Z^n = \{x \in \N^n : \sum_{i=0}^d x_i = nt\}$, whose cardinality by stars-and-bars is $\binom{nt + d}{d}$. Inside $(t\cdot T_+^{(d)}) \cap \Z^n$, a point belongs to $t\cdot Q_d$ iff $x_i \le 2t$ for all $i$. Setting $A_i := \{x \in (t\cdot T_+^{(d)}) \cap \Z^n : x_i \ge 2t + 1\}$, inclusion--exclusion gives
+\[
+  L_{Q_d}(t) = \sum_{S \subseteq \{0,\dots,d\}} (-1)^{|S|} \left|\bigcap_{i \in S} A_i\right|.
+\]
+Writing $y_i = x_i - (2t+1)$ for $i \in S$ and $y_i = x_i$ for $i \notin S$ bijects $\bigcap_{i \in S} A_i$ onto $\{y \in \N^n : \sum y_i = nt - |S|(2t+1)\}$, which has cardinality $\binom{nt - |S|(2t+1) + d}{d}_+$ and vanishes whenever $|S|(2t+1) > nt$, in particular for all $|S| > \lfloor d/2 \rfloor$ (since $2(|S|)(t + \tfrac{1}{2}) \ge (d+1)t + \tfrac{d+1}{2} > nt$ when $2|S| \ge d+1$). Grouping by $j = |S|$ yields the stated formula for $L_{Q_d}(t)$. By central inversion $x \mapsto 2t\mathbf{1} - x$, $|(t\cdot(-T_+^{(d)}))\cap \Z^n| = L_{T_+^{(d)}}(t)$, so $|(t\cdot \Sigma_d)\cap \Z^n| = 2 L_{T_+^{(d)}}(t) - L_{Q_d}(t)$.
+
+\medskip\noindent\textbf{(3) Reflexivity and reciprocity.}
+For $t \ge 1$, the relative interior lattice points are
+\begin{align*}
+  \intrel(t\cdot T_+^{(d)}) \cap \Z^n &= \{x \in \Z^n : x_i \ge 1\ \forall i,\ \textstyle\sum x_i = nt\}, \\
+  \intrel(t\cdot Q_d) \cap \Z^n &= \{x \in \Z^n : 1 \le x_i \le 2t - 1\ \forall i,\ \textstyle\sum x_i = nt\}.
+\end{align*}
+Coordinatewise subtraction $x \mapsto x - \mathbf{1}$ (with inverse $y \mapsto y + \mathbf{1}$) shifts every coordinate inequality by $-1$ and reduces the sum by $n$, giving exact bijections onto $((t-1)\cdot T_+^{(d)}) \cap \Z^n$ and $((t-1)\cdot Q_d) \cap \Z^n$, respectively.
+
+For polynomial reciprocity, define the rising binomial polynomial $B_d(X) := \frac{1}{d!}\prod_{r=1}^d (X + r) \in \R[X]$, which satisfies $B_d(-X - d - 1) = (-1)^d B_d(X)$. Then $L_{T_+^{(d)}}(X) = B_d(nX)$ obeys
+\[
+  L_{T_+^{(d)}}(-X) = B_d(-nX) = B_d(-n(X-1) - n) = (-1)^d B_d(n(X-1)) = (-1)^d L_{T_+^{(d)}}(X - 1).
+\]
+For $Q_d$, fix any $t \in \N$ and $0 \le j \le \lfloor d/2 \rfloor$, and set $m := nt - j(2t+1) = (n - 2j)t - j$. If $m \ge 0$, then $B_d(m) = \binom{m + d}{d} = \binom{m + d}{d}_+$. If $m < 0$, then since $n - 2j \ge 1$ and $t \ge 0$, we have $-d \le -j \le m \le -1$; because $B_d(X) = \frac{1}{d!}\prod_{r=1}^d (X + r)$ vanishes at every integer in $\{-1, \dots, -d\}$, it follows automatically that $B_d(m) = 0 = \binom{m + d}{d}_+$. Hence the polynomial
+\begin{equation}\label{eq:ehrhartQ_poly}
+  L_{Q_d}(X) = \sum_{j=0}^{\lfloor d/2 \rfloor} (-1)^j \binom{n}{j} B_d\big((n - 2j)X - j\big)
+\end{equation}
+agrees with $|(t\cdot Q_d)\cap \Z^n|$ for every $t \in \N$. Replacing $X$ by $-X$ in each term yields
+\[
+  B_d\big(-(n - 2j)X - j\big) = B_d\big(-[(n - 2j)(X - 1) - j] - n\big) = (-1)^d B_d\big((n - 2j)(X - 1) - j\big),
+\]
+so $L_{Q_d}(-X) = (-1)^d L_{Q_d}(X - 1)$, and by linearity the same holds for $L_{\Sigma_d} = 2L_{T_+^{(d)}} - L_{Q_d}$.
+
+\medskip\noindent\textbf{(4) Defect-free palindromicity.}
+Since $L_{T_+^{(d)}}$, $L_{Q_d}$, and $L_{\Sigma_d}$ all have degree $\le d$ and agree with the lattice counts at all $t \in \N$, their $h^*$-polynomials satisfy $h^*(\Sigma_d; z) = 2h^*(T_+^{(d)}; z) - h^*(Q_d; z)$ with degree $\le d$. For any degree-$\le d$ polynomial $L$ obeying $L(-X) = (-1)^d L(X - 1)$, expanding $L(t) = \sum_{k=0}^d h^*_k \binom{t + d - k}{d}$ and evaluating at $-t$ gives
+\[
+  \sum_{k=0}^d h^*_k \binom{-t + d - k}{d} = (-1)^d \sum_{k=0}^d h^*_k \binom{t + k - 1}{d} = (-1)^d \sum_{k=0}^d h^*_{d-k} \binom{t - 1 + d - k}{d},
+\]
+while $(-1)^d L(t - 1) = (-1)^d \sum_{k=0}^d h^*_k \binom{t - 1 + d - k}{d}$. Uniqueness of coordinates in the binomial basis $\{\binom{t - 1 + d - k}{d}\}_{k=0}^d$ forces $h^*_{d-k} = h^*_k$ for all $0 \le k \le d$. Thus $h^*(T_+^{(d)})$, $h^*(Q_d)$, $h^*(\Sigma_d)$, and every affine combination $h^*_\lambda$ are palindromic of degree $d$. Finally, for $d \ge 2$, $h^*_0(R_d) = L_{T_+^{(d)}}(0) - L_{Q_d}(0) = 1 - 1 = 0$, and palindromicity gives $h^*_d(R_d) = 0$; hence $h^*(R_d; z) = z\,\tilde{h}^*(R_d; z)$ where $\tilde{h}^*(R_d; z) = \sum_{j=0}^{d-2} h^*_{j+1}(R_d) z^j$ is palindromic of degree $d - 2$.
+\end{proof}
+
+% ============================================================================
+\section{Centered Positivity and Dirichlet--Sinc Integral Representation}\label{sec:centered}
+% ============================================================================
+
+To prove Theorem~\ref{thm:Qpos}, we shift $X = s - \tfrac{1}{2}$ in~\eqref{eq:ehrhartQ_poly} and express the resulting coefficients via alternating binomial moments
+\[
+  M(n, k) := \sum_{j=0}^{\lfloor (n-1)/2 \rfloor} (-1)^j \binom{n}{j} (n - 2j)^k \qquad (n \ge 1,\ k \ge 0).
+\]
+
+\begin{lemma}[Exact Evaluation and Positivity of $M(n, p - 1)$]\label{lem:moment}
+Let $n = d + 1 \ge 2$, $0 \le m \le \lfloor d/2 \rfloor$, and $p := n - 2m \in \{1, \dots, n\}$.
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item If $p = 1$ (so $d = 2m$ is even and $n = 2m + 1$), then $M(2m+1, 0) = (-1)^m \binom{2m}{m}$.
+  \item If $p \ge 2$, then
+  \begin{equation}\label{eq:sinc_id}
+    \int_0^\infty \frac{\sin^n \xi}{\xi^p}\,d\xi = (-1)^m \frac{\pi}{2^n (p-1)!}\, M(n, p - 1),
+  \end{equation}
+  and the integral satisfies the strict two-sided bound
+  \begin{equation}\label{eq:sinc_bound}
+    0 < \int_0^\infty \frac{\sin^n \xi}{\xi^p}\,d\xi \le 2.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (1), Pascal's identity $\binom{2m+1}{j} = \binom{2m}{j} + \binom{2m}{j-1}$ telescopes the alternating sum:
+\[
+  M(2m+1, 0) = \sum_{j=0}^m (-1)^j \binom{2m+1}{j} = (-1)^m \binom{2m}{m}.
+\]
+For (2), note first that $\sin^n \xi / \xi^p$ is continuous at $0$ (since $p \le n$) and dominated by $\xi^{-p}$ on $[1, \infty)$ (since $p \ge 2$), hence absolutely integrable on $(0, \infty)$. Consider the Laplace-damped integral $I(\varepsilon) := \int_0^\infty e^{-\varepsilon \xi} \xi^{-p} \sin^n \xi\,d\xi$ for $\varepsilon > 0$. By dominated convergence, $I(\varepsilon) \to \int_0^\infty \xi^{-p}\sin^n\xi\,d\xi$ as $\varepsilon \to 0^+$. On the other hand, expanding $\sin^n \xi = (2i)^{-n} \sum_{j=0}^n (-1)^j \binom{n}{j} e^{i(n-2j)\xi}$ and grouping $j$ with $n - j$ gives
+\[
+  \sin^n \xi = \frac{(-1)^{\lfloor n/2 \rfloor}}{2^{n-1}} \sum_{j=0}^{\lfloor (n-1)/2 \rfloor} (-1)^j \binom{n}{j} \begin{cases} \cos((n-2j)\xi) & \text{$n$ even}, \\ \sin((n-2j)\xi) & \text{$n$ odd}, \end{cases}
+\]
+plus the constant term $2^{-n}\binom{n}{n/2}$ when $n$ is even (which cancels upon differentiating $p - 1$ times). Since $n - p = 2m$ is even, $n$ and $p$ share the same parity; integrating by parts $p - 1$ times differentiates each $\cos(\omega\xi)$ ($p$ even) or $\sin(\omega\xi)$ ($p$ odd) $(p-1)$ times, introducing the factor $(-1)^{\lfloor p/2 \rfloor} \omega^{p-1} \sin(\omega\xi)$. Because $(-1)^{\lfloor n/2 \rfloor + \lfloor p/2 \rfloor} = (-1)^{(n - p)/2} = (-1)^m$, applying $\lim_{\varepsilon \to 0^+}\int_0^\infty e^{-\varepsilon\xi}\xi^{-1}\sin(\omega\xi)\,d\xi = \frac{\pi}{2}$ ($\omega > 0$) yields
+\[
+  \lim_{\varepsilon \to 0^+} I(\varepsilon)
+  = \frac{(-1)^m}{2^{n-1}(p-1)!} \sum_{j=0}^{\lfloor (n-1)/2 \rfloor} (-1)^j \binom{n}{j} (n - 2j)^{p-1} \frac{\pi}{2}
+  = (-1)^m \frac{\pi}{2^n (p-1)!}\, M(n, p - 1),
+\]
+establishing~\eqref{eq:sinc_id} (in \texttt{EhrhartCentered.lean}, this is proved inductively for $r = 0, 1, \dots, p$ via parametric differentiation $\frac{d}{d\varepsilon} G_r(\varepsilon) = -G_{r-1}(\varepsilon)$ starting from the elementary base integral $\int_0^\infty e^{-\varepsilon\xi} e^{i\omega\xi}\,d\xi = (\varepsilon - i\omega)^{-1}$).
+
+To prove~\eqref{eq:sinc_bound}, split the integral at $\xi = 1$ for the upper bound:
+\[
+  \int_0^\infty \frac{\sin^n \xi}{\xi^p}\,d\xi
+  \le \int_0^1 \left|\frac{\sin\xi}{\xi}\right|^p |\sin\xi|^{n-p}\,d\xi + \int_1^\infty \frac{d\xi}{\xi^p}
+  \le \int_0^1 1\,d\xi + \frac{1}{p - 1} \le 1 + 1 = 2.
+\]
+For strict positivity: if $n$ is even, the integrand $\sin^n \xi / \xi^p$ is nonnegative everywhere and strictly positive on $(0, \pi)$, so the integral is $> 0$. If $n$ is odd, decompose $(0, \infty) = \bigcup_{r=0}^\infty [2r\pi, 2(r+1)\pi]$; on each period $[2r\pi, 2(r+1)\pi]$, pairing $\xi \in (2r\pi, (2r+1)\pi)$ with $\xi + \pi$ gives
+\[
+  \int_{2r\pi}^{2(r+1)\pi} \frac{\sin^n \xi}{\xi^p}\,d\xi
+  = \int_{2r\pi}^{(2r+1)\pi} \sin^n \xi \left(\frac{1}{\xi^p} - \frac{1}{(\xi + \pi)^p}\right) d\xi > 0,
+\]
+since $\sin^n \xi > 0$ and $\xi^{-p} > (\xi + \pi)^{-p}$ on $(2r\pi, (2r+1)\pi)$. Summing over $r \ge 0$ gives strict positivity.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:Qpos}]
+Substitute $X = s - \tfrac{1}{2}$ into each summand of~\eqref{eq:ehrhartQ_poly}. Since $(n - 2j)(s - \tfrac{1}{2}) - j = (n - 2j)s - \frac{n}{2}$, setting $w := (n - 2j)s$ gives
+\[
+  d!\, B_d\!\left(w - \tfrac{n}{2}\right)
+  = \prod_{r=0}^{d-1} \left(w + r + 1 - \frac{d+1}{2}\right)
+  = w^{d \bmod 2} \prod_{i=0}^{\lfloor d/2 \rfloor - 1} (w^2 - a_i^2)
+  = \sum_{m=0}^{\lfloor d/2 \rfloor} (-1)^m e_m(d)\, w^{d - 2m},
+\]
+by pairing $r = i$ with $r = d - 1 - i$ (and keeping the central factor $w$ when $d$ is odd), where $a_i = \frac{d-1}{2} - i$. Substituting $w = (n - 2j)s$ and summing over $0 \le j \le \lfloor d/2 \rfloor$ produces~\eqref{eq:centered} with
+\[
+  q_{d,m} = \frac{(-1)^m e_m(d)}{d!}\, M(d + 1, d - 2m).
+\]
+By Lemma~\ref{lem:moment}, this equals~\eqref{eq:qformula} for both $p = 1$ and $p \ge 2$. Since $a_i > 0$ for every $0 \le i < \lfloor d/2 \rfloor$, we have $e_m(d) > 0$. Combining~\eqref{eq:qformula} with~\eqref{eq:sinc_bound} immediately gives~\eqref{eq:qbounds} for $p \ge 2$; for $p = 1$ ($d = 2m$ even), the elementary central binomial bound $\binom{2m}{m} \le \frac{4}{\pi} 2^{2m}$ (since $\binom{2m}{m} \le 2^{2m} < \frac{4}{\pi} 2^{2m}$) likewise yields $0 < q_{d,d/2} \le \frac{4\cdot 2^d \cdot 0!}{\pi d!} e_{d/2}(d)$. Finally, substituting $s = t + \tfrac{1}{2}$ into~\eqref{eq:centered} gives
+\[
+  L_{Q_d}(t) = \sum_{m=0}^{\lfloor d/2 \rfloor} q_{d,m}\!\left(t + \tfrac{1}{2}\right)^{d-2m},
+\]
+and since every $q_{d,m} > 0$, expanding $(t + \tfrac{1}{2})^{d-2m}$ by the binomial theorem shows that every coefficient $[t^k] L_{Q_d}(t)$ ($0 \le k \le d$) is strictly positive.
+\end{proof}
+
+% ============================================================================
+\section{Quantitative Dominance at Trigonometric Test Points}\label{sec:dominance}
+% ============================================================================
+
+Throughout this section fix $d \ge 63$, set $n := d + 1 \ge 64$, $h := \pi/n$, and for $1 \le k \le \lfloor d/2 \rfloor$ define
+\[
+  r_k := \frac{\sin(kh)}{\sin((k+1)h)} \in \left[\tfrac{1}{2}, 1\right],
+  \qquad z_k := -r_k^n \in [-1, 0),
+  \qquad L_0(d, k) := \left(\frac{\sin((k+1)h)}{\sin h}\right)^n.
+\]
+Observe first that $k \mapsto r_k$ is strictly increasing on $1 \le k \le \lfloor d/2 \rfloor$: for $1 \le a < b \le \lfloor d/2 \rfloor$,
+\[
+  \sin(bh)\sin((a+1)h) - \sin(ah)\sin((b+1)h) = \sin((b-a)h)\sin h > 0,
+\]
+whence $0 > z_1 > z_2 > \dots > z_{\lfloor d/2 \rfloor} \ge -1$ (with $z_{d/2} = -1$ iff $d$ is even and $k = d/2$).
+
+\subsection{Constructive-Interference Lower Bound (Lemma~A)}\label{subsec:lemA}
+
+\begin{lemma}[Constructive-Interference Lower Bound, Lemma~A]\label{lem:A}
+For all $d \ge 63$ ($n \ge 64$) and all $1 \le k \le \lfloor d/2 \rfloor$,
+\begin{equation}\label{eq:lemA}
+  (-1)^k \frac{h^*(T_+^{(d)}; z_k)}{(1 + r_k^n)^n} > \frac{1}{n} L_0(d, k).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Since $\sum_{t=0}^\infty \binom{nt + d}{d} z^t = h^*(T_+^{(d)}; z)/(1 - z)^n$ for $|z| < 1$, evaluating the $n$-th root multisection of $(1 - w)^{-n} = \sum_{s=0}^\infty \binom{s+d}{d} w^s$ at the rotated points $w_m = r_k e^{i\theta_m}$ with $\theta_m := (2m+1)h$ ($0 \le m \le n-1$, so $w_m^n = -r_k^n = z_k$) yields the exact identity (valid on all $r_k \in [0, 1]$ by continuity at $r_k = 1$)
+\begin{equation}\label{eq:multisection}
+  (-1)^k \frac{h^*(T_+^{(d)}; -r_k^n)}{(1 + r_k^n)^n} = \frac{1}{n}\sum_{m=0}^{n-1} \operatorname{Re}(T_m),
+  \qquad T_m := (-1)^k (1 - r_k e^{i\theta_m})^{-n}.
+\end{equation}
+We compute the leading conjugate pair $m = 0$ and $m = n - 1$. By the sine subtraction identity,
+\[
+  1 - r_k e^{ih}
+  = \frac{\sin((k+1)h) - \sin(kh) e^{ih}}{\sin((k+1)h)}
+  = \frac{\sin h}{\sin((k+1)h)}\, e^{-ikh}.
+\]
+Raising to the $(-n)$-th power and multiplying by $(-1)^k = e^{ik\pi} = e^{iknh}$ cancels the phase completely:
+\[
+  T_0 = (-1)^k \left(\frac{\sin((k+1)h)}{\sin h}\right)^n e^{iknh} = L_0(d, k) \in \R_{>0},
+\]
+and by conjugation $T_{n-1} = \overline{T_0} = L_0(d, k)$. Hence $m = 0$ and $m = n-1$ together contribute $+\frac{2}{n} L_0(d, k)$. By conjugate symmetry $T_{n-1-m} = \overline{T_m}$, inequality~\eqref{eq:lemA} follows once we prove
+\begin{equation}\label{eq:tail_goal}
+  \sum_{m=1}^{\lfloor d/2 \rfloor} \frac{\max(0, -\operatorname{Re} T_m)}{L_0(d, k)} < \frac{1}{2}.
+\end{equation}
+For every $1 \le m \le \lfloor d/2 \rfloor$, a direct trigonometric identity gives the exact modulus ratio
+\[
+  \frac{|T_m|}{L_0(d, k)} = \left(\frac{|1 - r_k e^{ih}|^2}{|1 - r_k e^{i\theta_m}|^2}\right)^{n/2} = (1 + 4 A_k B_m)^{-n/2},
+\]
+where
+\[
+  A_k := \frac{\sin(kh)\sin((k+1)h)}{\sin^2 h} > 0, \qquad
+  B_m := \sin(mh)\sin((m+1)h) > 0.
+\]
+Using $\log(1 + u) \ge (\log 2)\,u$ for $u \in [0, 1]$ and $(1 + u)^{-n/2} \le 2^{-n/2}$ for $u \ge 1$, every term satisfies
+\begin{equation}\label{eq:split_mod}
+  (1 + 4 A_k B_m)^{-n/2} \le \exp\!\left(-\frac{n\log 2}{2}\cdot 4 A_k B_m\right) + 2^{-n/2}.
+\end{equation}
+Since $n \ge 64$, the constant floor sums to $\frac{d}{2}\cdot 2^{-n/2} \le \frac{n}{2} 2^{-n/2} \le 32 \cdot 2^{-32} < 0.01$. We split into two regimes according to the size of $k$:
+
+\medskip\noindent\textbf{Case A1: $k \ge \frac{4}{5}\sqrt{n}$.}
+For every $1 \le j \le \lfloor d/2 \rfloor$, we have $jh \le \frac{\pi}{2}$ and $jh \le (j+1)h \le \pi - jh$, so concavity of $\sin$ on $[0, \pi/2]$ gives $\sin((j+1)h) \ge \sin(jh) \ge \frac{2}{\pi} jh$. Since $\sin h \le h$, this yields $A_k \ge \frac{4}{\pi^2} k^2 \ge \frac{4}{\pi^2}\cdot \frac{16}{25} n$ and $B_m \ge \frac{4}{\pi^2} m^2 h^2 = \frac{4 m^2}{n^2}$ for all $1 \le m \le \lfloor d/2 \rfloor$. Hence
+\[
+  \frac{n\log 2}{2}\cdot 4 A_k B_m
+  \ge 2\log 2 \cdot \frac{64}{25\pi^2} \cdot 4 m^2
+  \ge \frac{7}{5} m^2.
+\]
+Using $\max(0, -\operatorname{Re} T_m) \le |T_m|$ and summing~\eqref{eq:split_mod} over $1 \le m \le \lfloor d/2 \rfloor$ gives
+\[
+  \sum_{m=1}^{\lfloor d/2 \rfloor} \frac{|T_m|}{L_0}
+  \le \sum_{m=1}^\infty e^{-\frac{7}{5} m^2} + 0.01
+  \le e^{-7/5}\!\left(1 + \frac{e^{-21/5}}{1 - e^{-7/5}}\right) + 0.01 < 0.32 < \frac{1}{2}.
+\]
+
+\medskip\noindent\textbf{Case A2: $1 \le k < \frac{4}{5}\sqrt{n}$.}
+Here $|T_1|/L_0$ can be close to $1$, so we exploit the \emph{positive real part} of small-$m$ terms. Write $1 - r_k e^{i\theta} = |1 - r_k e^{i\theta}| e^{-i\phi(\theta)}$ with $\phi(\theta) = \arctan\frac{r_k \sin\theta}{1 - r_k \cos\theta}$ for $\theta \in [h, \pi)$, and set $\psi(\theta) := k\theta - \phi(\theta)$. Then $\arg T_m = n(k\pi - k\theta_m + \phi(\theta_m)) \equiv -n\psi(\theta_m) \pmod{2\pi}$, with $\psi(h) = 0$. Differentiating once and setting $D(\theta) := |1 - r_k e^{i\theta}|^2 = 1 - 2r_k\cos\theta + r_k^2$ gives
+\[
+  \phi'(\theta) = \frac{r_k\cos\theta - r_k^2}{D(\theta)} = \frac{1}{2}\!\left(\frac{1 - r_k^2}{D(\theta)} - 1\right),
+  \qquad
+  \psi'(\theta) = \big(k - \phi'(h)\big) + \big(\phi'(h) - \phi'(\theta)\big).
+\]
+At $\theta = h$, $D(h) = \sin^2 h / \sin^2((k+1)h)$ and $1 - r_k^2 = \sin h \sin((2k+1)h)/\sin^2((k+1)h)$, whence $\frac{1 - r_k^2}{D(h)} = \frac{\sin((2k+1)h)}{\sin h} \le 2k + 1$ (since $k < \frac{4}{5}\sqrt{n}$ and $n \ge 64$ ensure $(2k+1)h < \pi$). Applying $\sin x \ge x - x^3/6$ and $\sin h \le h$ yields
+\[
+  0 \le k - \phi'(h) = \frac{1}{2}\!\left(2k + 1 - \frac{\sin((2k+1)h)}{\sin h}\right)
+  \le \frac{(2k+1)^3 h^2}{12}.
+\]
+For every $\theta \in [h, \pi]$, we have $D(\theta) - D(h) = 4r_k(\sin^2(\theta/2) - \sin^2(h/2)) \ge 0$, hence $D(\theta) \ge D(h) > 0$ and
+\begin{align*}
+  0 \le \phi'(h) - \phi'(\theta)
+  &= \frac{1 - r_k^2}{2 D(h)}\cdot\frac{D(\theta) - D(h)}{D(\theta)} \\
+  &\le \frac{2k + 1}{2}\cdot\frac{4r_k \sin^2(\theta/2)}{D(h)}
+  = 2(2k+1) A_k \sin^2(\theta/2)
+  \le \frac{2k+1}{2} A_k \theta^2.
+\end{align*}
+Summing these two bounds gives the clean first-derivative estimate (zero higher derivatives required):
+\[
+  0 \le \psi'(\theta) \le \frac{(2k+1)^3 h^2}{12} + \frac{2k+1}{2} A_k \theta^2
+  \qquad (\theta \in [h, \pi/2]).
+\]
+Integrating $\psi'$ from $h$ to $\theta_m = (2m+1)h$ shows that whenever $S(2m+1) \le \frac{47}{100} n^{2/3}$ (where $S := \sqrt{k(k+1)}$), we have $0 \le n\psi(\theta_m) \le \pi/2$, hence $\operatorname{Re}(T_m) = |T_m|\cos(n\psi(\theta_m)) \ge 0$ and $\max(0, -\operatorname{Re} T_m) = 0$.
+
+For the remaining indices with $S(2m+1) > \frac{47}{100} n^{2/3}$, split at $m \le n/6$:
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+  \item If $m > n/6$, then $\sin(mh) \ge \tfrac{1}{2}$ and $\sin((m+1)h) \ge \tfrac{1}{2}$, so $B_m \ge \tfrac{1}{4}$ and $4 A_k B_m \ge A_k \ge 1$, giving $|T_m|/L_0 \le 2^{-n/2}$.
+  \item If $m \le n/6$ and $S(2m+1) > \frac{47}{100} n^{2/3}$, set $u := n^{1/3} \ge 4$. Then $(m+1)h \le 0.58$, so $\sin(mh) \ge 0.94\,mh$ and $\sin((m+1)h) \ge 0.94(m+1)h$, yielding $B_m \ge 0.88\cdot \frac{2}{9}(2m+1)^2 h^2$, while $A_k \ge 0.94\,k(k+1) = 0.94\,S^2$. Substituting into~\eqref{eq:split_mod} gives
+  \[
+    \frac{|T_m|}{L_0} \le \exp\!\left(-2.49\, u \left(\frac{S(2m+1)}{u^2}\right)^2\right) + 2^{-n/2}.
+  \]
+  Writing $t_m := S(2m+1)/u^2 > 0.47$, the step size is $\Delta t = 2S/u^2 \ge 2\sqrt{2}/u^2$, and $u\,t_m^2$ grows at least linearly with step $\ge 2\cdot 0.47 \cdot 2\sqrt{2}/u$, bounding the geometric sum over this middle range strictly below $0.30$.
+\end{itemize}
+Adding the $2^{-n/2}$ floor ($< 0.01$) yields $\sum_{m=1}^{\lfloor d/2 \rfloor} \max(0, -\operatorname{Re} T_m)/L_0 < 0.30 + 0.01 < \frac{1}{2}$, completing the proof of Lemma~\ref{lem:A}.
+\end{proof}
+
+\subsection{Exponentially Small Core Bound (Lemma~\texorpdfstring{B$'$}{B'})}\label{subsec:lemB}
+
+\begin{lemma}[Exponentially Small Core Bound, Lemma~B$'$]\label{lem:Bprime}
+For all $d \ge 63$ ($n = d + 1 \ge 64$) and all $1 \le k \le \lfloor d/2 \rfloor$,
+\begin{equation}\label{eq:lemBprime}
+  \left|\frac{h^*(Q_d; z_k)}{(1 + r_k^n)^n}\right|
+  \le \frac{4}{5}\exp\!\left(-\frac{529}{3200}(d - 63)\right)\cdot \frac{1}{n} L_0(d, k).
+\end{equation}
+In particular, $\left|h^*(Q_d; z_k)/(1 + r_k^n)^n\right| < \frac{1}{n} L_0(d, k)$.
+\end{lemma}
+
+\begin{proof}
+Set $\alpha := -n \log r_k \ge 0$ and $R := \sqrt{\pi^2 + \alpha^2}$. First assume $\alpha > 0$ (i.e.\ $r_k < 1$); the boundary case $r_k = 1$ ($\alpha = 0$, $z_k = -1$) will follow immediately by right-continuity $\alpha \to 0^+$.
+
+\medskip\noindent\textbf{Step 1: Generating-function bridge and Mittag-Leffler Poisson bound.}
+Evaluating $\sum_{t=0}^\infty L_{Q_d}(t)(-e^{-\alpha})^t = h^*(Q_d; -e^{-\alpha})/(1 + e^{-\alpha})^n$, multiplying by $e^{-\alpha/2}$, and substituting the centered expansion~\eqref{eq:centered} ($L_{Q_d}(t) = \sum_{m=0}^{\lfloor d/2 \rfloor} q_{d,m}(t + \tfrac{1}{2})^{d-2m}$) yields
+\begin{equation}\label{eq:Q_bridge}
+  e^{-\alpha/2}\frac{h^*(Q_d; -e^{-\alpha})}{(1 + e^{-\alpha})^n}
+  = \sum_{m=0}^{\lfloor d/2 \rfloor} q_{d,m}\, S_{d-2m}(\alpha),
+  \qquad S_j(\alpha) := \sum_{t=0}^\infty (-1)^t \left(t + \tfrac{1}{2}\right)^j e^{-\alpha(t+1/2)}.
+\end{equation}
+Note that $S_0(\alpha) = \frac{1}{2\cosh(\alpha/2)} = \frac{1}{2}\operatorname{sech}(\alpha/2)$, and $S_j(\alpha) = (-1)^j \frac{d^j}{d\alpha^j} S_0(\alpha)$. By the Mittag-Leffler partial fraction expansion of $\pi\csc(\pi z) = \pi\cot(\frac{\pi z}{2}) - \pi\cot(\pi z)$ evaluated at $z = \frac{1}{2} + \frac{i\alpha}{2\pi}$,
+\[
+  S_0(\alpha) = \frac{1}{2\cosh(\alpha/2)}
+  = i\sum_{r \in \Z} \frac{(-1)^r}{\alpha + i(2r+1)\pi}
+  = \sum_{r=0}^\infty (-1)^r i\left(\frac{1}{\alpha + i(2r+1)\pi} - \frac{1}{\alpha - i(2r+1)\pi}\right).
+\]
+Differentiating $j \ge 1$ times term-by-term gives
+\[
+  |S_j(\alpha)| \le 2\,j! \sum_{r=0}^\infty \frac{1}{\big(\alpha^2 + (2r+1)^2\pi^2\big)^{(j+1)/2}}.
+\]
+Separating the $r = 0$ term ($R^{-(j+1)}$) and using $\alpha^2 + (2u+1)^2\pi^2 = R^2 + 4\pi^2 u + (2\pi u)^2 \ge R^2 + (2\pi u)^2 \ge R^2$ for all $u \ge 0$, we pull out $R^{-(j-1)}$ and integrate:
+\begin{align*}
+  \sum_{r=1}^\infty \frac{1}{\big(\alpha^2 + (2r+1)^2\pi^2\big)^{(j+1)/2}}
+  &\le \int_0^\infty \frac{du}{\big(\alpha^2 + (2u+1)^2\pi^2\big)^{(j+1)/2}} \\
+  &\le \frac{1}{R^{j-1}} \int_0^\infty \frac{du}{R^2 + (2\pi u)^2}
+  = \frac{1}{R^{j-1}}\cdot\frac{1}{2\pi R}\cdot\frac{\pi}{2}
+  = \frac{1}{4 R^j} = \frac{R}{4 R^{j+1}},
+\end{align*}
+which yields
+\begin{equation}\label{eq:Sj_bound}
+  |S_j(\alpha)| \le \frac{2\,j!\,(1 + R/4)}{R^{j+1}} \qquad \forall\, j \ge 0,\ \alpha > 0,
+\end{equation}
+where $j = 0$ holds directly since $|S_0(\alpha)| \le \frac{1}{2}$ while $2(1 + R/4)/R = \frac{2}{R} + \frac{1}{2} > \frac{1}{2}$.
+
+\medskip\noindent\textbf{Step 2: Cotangent convexity bounds on $R$ and $L_0$.}
+For $1 \le k \le \lfloor d/2 \rfloor$ and $n \ge 64$, we claim:
+\begin{equation}\label{eq:trig_bounds}
+  R \le \frac{7}{10} n
+  \qquad\text{and}\qquad
+  r_k^{1/2}\,\frac{\sin((k+1)h)}{\sin h} \ge \frac{97}{100}\,\frac{n}{R}.
+\end{equation}
+The first inequality follows because $r_k \ge r_1 = \frac{\sin h}{\sin 2h} = \frac{1}{2\cos h} \ge \frac{1}{2}$, so $\alpha \le n\log 2$ and $R = \sqrt{\pi^2 + \alpha^2} \le n\sqrt{(\pi/64)^2 + (\log 2)^2} < 0.695\,n < \frac{7}{10} n$. For the second inequality, note that $r_k^{1/2}\frac{\sin((k+1)h)}{\sin h} = \frac{\sqrt{\sin(kh)\sin((k+1)h)}}{\sin h}$, and consider three cases:
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+  \item \emph{Case $k = 1$:} Since $h \le 3.15/64$, we have $\cos h = 1 - 2\sin^2(h/2) \ge 1 - h^2/2 \ge 0.99875$, hence $\alpha = n\log(2\cos h) \ge 0.6915\,n$, $R \ge \alpha \ge 0.6915\,n$, and $\sqrt{\sin h\sin 2h}/\sin h = \sqrt{2\cos h} \ge 1.413$; since $1.413 \times 0.6915 > 0.977 > \frac{97}{100}$, the bound holds.
+  \item \emph{Case $k \ge 2$ and $2k = d$ ($d$ even, $k = d/2$):} Here $kh = \frac{\pi}{2} - \frac{h}{2}$ and $(k+1)h = \frac{\pi}{2} + \frac{h}{2}$, so
+  \[
+    \frac{\sqrt{\sin(kh)\sin((k+1)h)}}{\sin h} = \frac{\cos(h/2)}{2\sin(h/2)\cos(h/2)} = \frac{1}{2\sin(h/2)} \ge \frac{1}{h} = \frac{n}{\pi} \ge \frac{n}{R}.
+  \]
+  \item \emph{Case $k \ge 2$ and $2k + 2 \le n$:} Set $c := (k + \tfrac{1}{2})h \in [\tfrac{5}{2}h, \tfrac{\pi}{2} - \tfrac{h}{2}]$. Writing
+  \[
+    \alpha = -n\log r_k = n\big(\log\sin(c + \tfrac{h}{2}) - \log\sin(c - \tfrac{h}{2})\big) = n\int_{-h/2}^{h/2} \cot(c + t)\,dt,
+  \]
+  the elementary cotangent convexity identity
+  \[
+    \cot(c + t) + \cot(c - t) - 2\cot c = \frac{2\cos c \sin^2 t}{\sin c \sin(c + t)\sin(c - t)} \ge 0
+    \qquad (0 \le t < c \le \tfrac{\pi}{2})
+  \]
+  implies $\alpha \ge n h \cot c = \pi\cot c$, hence $R = \sqrt{\pi^2 + \alpha^2} \ge \sqrt{\pi^2 + \pi^2\cot^2 c} = \pi/\sin c$. Meanwhile $\sin(kh)\sin((k+1)h) = \sin(c - \tfrac{h}{2})\sin(c + \tfrac{h}{2}) = \sin^2 c - \sin^2(h/2)$, and since $c \ge \tfrac{5}{2}h$ we have $\sin(h/2) \le \frac{21}{100}\sin c$, giving $\sqrt{\sin(kh)\sin((k+1)h)} \ge \frac{97}{100}\sin c$. Combining yields
+  \[
+    \frac{\sqrt{\sin(kh)\sin((k+1)h)}}{\sin h} \ge \frac{97}{100}\,\frac{\sin c}{h} = \frac{97}{100}\,\frac{n\sin c}{\pi} \ge \frac{97}{100}\,\frac{n}{R}.
+  \]
+\end{itemize}
+
+\medskip\noindent\textbf{Step 3: Elementary bound on $e_m(d)$.}
+For every $x > 0$, set $T := 2x/n$. Because $e_m(d)\,T^{2m}$ is one term of the nonnegative product $\prod_{i=0}^{\lfloor d/2 \rfloor - 1} (1 + T^2 a_i^2)$ and $u \mapsto \log(1 + T^2 u^2)$ is increasing on $[0, \infty)$, comparing the Riemann sum over $a_i = \frac{d-1}{2} - i$ with the integral over $[0, n/2]$ gives
+\[
+  \sum_{i=0}^{\lfloor d/2 \rfloor - 1} \log(1 + T^2 a_i^2)
+  \le \int_0^{n/2} \log(1 + T^2 u^2)\,du
+  = n\, C(x),
+  \qquad C(x) := \frac{1}{2}\log(1 + x^2) - 1 + \frac{\arctan x}{x}.
+\]
+Exponentiating and dividing by $T^{2m} = (2x/n)^{2m}$ gives
+\begin{equation}\label{eq:em_bound}
+  e_m(d) \le \left(\frac{n}{2x}\right)^{2m} \exp(n\, C(x)) \qquad (\forall\, x > 0).
+\end{equation}
+
+\medskip\noindent\textbf{Step 4: Combining bounds and the 3-piece convex exponent estimate.}
+Let $L_{\mathrm{proxy}} := \frac{2}{n}\left(\frac{97}{100}\frac{n}{R}\right)^n$, so by~\eqref{eq:trig_bounds} we have $L_{\mathrm{proxy}} \le \frac{2}{n}\,r_k^{n/2}\,L_0(d, k)$. For each $0 \le m \le \lfloor d/2 \rfloor$, set $p := n - 2m \in \{1,\dots,n\}$ and $\mu := 2m/n \in [0, 1]$ (so $1 - \mu = p/n$). Combining~\eqref{eq:qbounds}, \eqref{eq:Sj_bound}, \eqref{eq:em_bound}, $R \le \frac{7}{10} n$, the lower Stirling bound $n! \ge \sqrt{2\pi n}\,(n/e)^n$, and the upper Stirling bound $((p-1)!)^2 \le e^2 (p/e)^{2p}$ (valid for all $p \ge 1$) yields, for every $x > 0$,
+\begin{equation}\label{eq:term_m}
+  \frac{|q_{d,m}\, S_{d-2m}(\alpha)|}{L_{\mathrm{proxy}}}
+  \le \frac{2 e^2 n\sqrt{n}\,(1 + \tfrac{7}{40} n)}{\pi\sqrt{2\pi}} \exp\big(n\, f(x, \mu)\big),
+\end{equation}
+where
+\[
+  f(x, \mu) := C(x) + \log\!\left(\frac{2}{\frac{97}{100} e}\right) + 2(1-\mu)\log(1-\mu) + \mu\!\left(2 + \log\frac{7}{20 x}\right).
+\]
+For any fixed $x > 0$, the function $\mu \mapsto 2(1-\mu)\log(1-\mu)$ is convex on $[0, 1]$, so on any subinterval $[a, b] \subseteq [0, 1]$, $f(x, \mu) \le \max\{f(x, a), f(x, b)\}$. Choosing the three-piece schedule
+\[
+  x = \begin{cases}
+    \tfrac{1}{2} & \text{if } \mu \in [0, \tfrac{1}{4}], \\
+    2            & \text{if } \mu \in [\tfrac{1}{4}, \tfrac{3}{4}], \\
+    16           & \text{if } \mu \in [\tfrac{3}{4}, 1],
+  \end{cases}
+\]
+a direct evaluation at all six endpoints shows $f(x, \mu) \le -\frac{11}{50} = -0.22$ uniformly for all $\mu \in [0, 1]$.
+
+\medskip\noindent\textbf{Step 5: Preserving the exact exponential decay rate $\frac{529}{3200}$.}
+Summing~\eqref{eq:term_m} over the $\lfloor d/2 \rfloor + 1 \le \frac{65}{128} n$ terms and using $1 + \frac{7}{40} n \le (\frac{1}{64} + \frac{7}{40})n$ (for $n \ge 64$) along with $\frac{65}{128}(\frac{1}{64} + \frac{7}{40})\frac{2 e^2}{\pi\sqrt{2\pi}} \le \frac{183}{1000}$, we obtain
+\[
+  \frac{\left|e^{-\alpha/2} h^*(Q_d; -e^{-\alpha})/(1 + e^{-\alpha})^n\right|}{L_{\mathrm{proxy}}}
+  \le \frac{183}{1000}\, n^3\sqrt{n}\, e^{-\frac{11}{50} n}.
+\]
+Write $n = 64 + v$ with $v = d - 63 \ge 0$. Since $1 + \frac{v}{64} \le e^{v/64}$, raising to the power $7/2$ gives
+\[
+  n^3\sqrt{n} = 64^{7/2}\!\left(1 + \frac{v}{64}\right)^{7/2} \le 2{,}097{,}152\, e^{\frac{7}{128} v}.
+\]
+Multiplying by $e^{-\frac{11}{50} n} = e^{-\frac{11}{50}\cdot 64}\, e^{-\frac{11}{50} v} = e^{-\frac{352}{25}}\, e^{-\frac{11}{50} v}$ preserves the exact residual exponential decay rate
+\[
+  \frac{11}{50} - \frac{7}{128} = \frac{704 - 175}{3200} = \frac{529}{3200},
+\]
+while $e^{22/25} \ge 1 + \frac{22}{25} + \frac{1}{2}(\frac{22}{25})^2 + \frac{1}{6}(\frac{22}{25})^3 > \frac{119}{50}$ gives $e^{352/25} = (e^{22/25})^{16} \ge (\frac{119}{50})^{16}$, whence
+\[
+  \frac{183}{1000}\cdot 2{,}097{,}152 \cdot e^{-\frac{352}{25}}
+  \le \frac{183}{1000}\cdot 2{,}097{,}152 \cdot \left(\frac{50}{119}\right)^{16}
+  < \frac{2}{5}.
+\]
+Therefore, for every $\alpha > 0$ with $R \le \frac{7}{10} n$,
+\begin{equation}\label{eq:FQ_exp}
+  \left|e^{-\alpha/2}\frac{h^*(Q_d; -e^{-\alpha})}{(1 + e^{-\alpha})^n}\right|
+  \le \frac{2}{5}\exp\!\left(-\frac{529}{3200}(d - 63)\right) L_{\mathrm{proxy}}.
+\end{equation}
+For $r_k = 1$ ($\alpha = 0$, $R = \pi$, $z_k = -1$), both sides of~\eqref{eq:FQ_exp} are continuous functions of $\alpha \in [0, 1)$, and $R(\beta) = \sqrt{\pi^2 + \beta^2} < \frac{7}{10}\cdot 64 \le \frac{7}{10} n$ for all $\beta \in (0, 1)$; passing to the limit $\beta \to 0^+$ extends~\eqref{eq:FQ_exp} to $\alpha = 0$. Finally, substituting $L_{\mathrm{proxy}} \le \frac{2}{n} r_k^{n/2} L_0(d, k)$ and dividing by $r_k^{n/2} = e^{-\alpha/2} > 0$ yields~\eqref{eq:lemBprime}.
+\end{proof}
+
+% ============================================================================
+\section{Volume Decay, Gamma Signs, and the Two-Sided Phase Transition}\label{sec:phase}
+% ============================================================================
+
+\subsection{Palindromic IVT Criterion, Finite Base (\texorpdfstring{$1 \le d \le 62$}{1 <= d <= 62}), and Semi-Infinite Pencil}\label{subsec:pencil}
+
+\begin{lemma}[All-Negative Palindromic IVT Criterion]\label{lem:ivt_neg}
+Let $P \in \R[z]$ be palindromic of degree $d \ge 1$ with $P(0) > 0$. Suppose there exist $0 \ge z_0 > z_1 > \dots > z_{\lfloor d/2 \rfloor} \ge -1$ such that $(-1)^k P(z_k) > 0$ for all $0 \le k \le \lfloor d/2 \rfloor$. Then $P$ has root signature $(d, 0, 0)$ and is strictly $\gamma$-positive.
+\end{lemma}
+
+\begin{proof}
+Set $M := \lfloor d/2 \rfloor$. By the Intermediate Value Theorem, each open interval $(z_k, z_{k-1}) \subset (-1, 0)$ ($1 \le k \le M$) contains a root $\rho_k$ of $P$, giving $M$ distinct roots in $(-1, 0)$. Since $P$ is palindromic, $P(\rho_k^{-1}) = \rho_k^{-d} P(\rho_k) = 0$, supplying $M$ distinct reciprocal roots $\rho_k^{-1} \in (-\infty, -1)$. If $d = 2M + 1$ is odd, palindromicity gives $P(-1) = (-1)^d P(-1) = -P(-1)$, so $P(-1) = 0$, supplying a $(2M+1)$-st root at $-1$. Because $[z^d]P = P(0) > 0$, $\deg P = d$, so $P$ factors completely over $\R$ as
+\[
+  P(z) = P(0)\,(1 + z)^{d \bmod 2} \prod_{k=1}^M (z - \rho_k)(z - \rho_k^{-1}).
+\]
+Each reciprocal negative pair satisfies
+\[
+  (z - \rho_k)(z - \rho_k^{-1}) = (1 + z)^2 + c_k z,
+  \qquad c_k := -\rho_k - \rho_k^{-1} - 2 = \frac{(1 + \rho_k)^2}{-\rho_k} > 0,
+\]
+since $\rho_k \in (-1, 0)$. Expanding the product of $((1+z)^2 + c_k z)$ (and multiplying by $(1+z)^{d \bmod 2}$ and $P(0) > 0$) produces a $\gamma$-expansion with every coefficient $\gamma_j > 0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:pencil}]
+Because $h^*_\lambda(z) = h^*(T_+^{(d)}; z) + (\lambda - 1) h^*(R_d; z)$ with $\lambda - 1 \ge 0$ and $h^*_\lambda(0) = 1 > 0$, verifying the simultaneous sign conditions
+\begin{equation}\label{eq:sim_signs}
+  (-1)^k h^*(T_+^{(d)}; z_k) > 0
+  \qquad\text{and}\qquad
+  (-1)^k h^*(R_d; z_k) > 0
+  \qquad (1 \le k \le \lfloor d/2 \rfloor)
+\end{equation}
+at a single decreasing sequence $0 = z_0 > z_1 > \dots > z_{\lfloor d/2 \rfloor} \ge -1$ yields $(-1)^k h^*_\lambda(z_k) > 0$ for all $\lambda \ge 1$ (and $0 \le k \le \lfloor d/2 \rfloor$), hence Lemma~\ref{lem:ivt_neg} gives (1) and its specialization $\lambda = 2$ gives (2). For (3) ($d \ge 2$), since $h^*(R_d; z) = z\,\tilde{h}^*(R_d; z)$ and $z_k < 0$ for $k \ge 1$, setting $u_j := z_{j+1}$ ($0 \le j \le \lfloor (d-2)/2 \rfloor$) yields
+\begin{align*}
+  (-1)^j \tilde{h}^*(R_d; u_j) &= \frac{(-1)^{j+1} h^*(R_d; z_{j+1})}{-z_{j+1}} > 0, \\
+  \tilde{h}^*(R_d; 0) &= L_{T_+^{(d)}}(1) - L_{Q_d}(1) = \binom{2d+1}{d} - L_{Q_d}(1) > 0,
+\end{align*}
+so the claim follows (trivially for $d = 2$, where $\tilde{h}^*(R_2; z) = 3$ is a positive constant, and by Lemma~\ref{lem:ivt_neg} for all $d \ge 3$).
+
+For all $d \ge 63$, Lemmas~\ref{lem:A} and~\ref{lem:Bprime} imply $(-1)^k h^*(T_+^{(d)}; z_k) > \frac{1}{n}(1+r_k^n)^n L_0 > |h^*(Q_d; z_k)|$, establishing both inequalities in~\eqref{eq:sim_signs} at the trigonometric points $z_k = -r_k^n$. For the finite base $1 \le d \le 62$, explicit dyadic rational points $z_k = -p_k / 2^{b_k}$ ($1 \le p_k \le 9$, $0 \le b_k \le 63$) satisfy~\eqref{eq:sim_signs} and are certified via exact integer Horner evaluation inside Lean's kernel (\texttt{EhrhartFiniteBase.lean}, without \texttt{native\_decide}).
+\end{proof}
+
+\subsection{Exact Normalized Volumes and Exponential Decay}\label{subsec:volume}
+
+\begin{lemma}[Forward-Difference Volume Identity]\label{lem:eval_one}
+Let $P \in \R[X]$ have $\deg P \le d$ and satisfy $P(t) = L(t)$ for all $t \in \N$. Then the associated $h^*$-polynomial
+\[
+  h^*(z) := \sum_{k=0}^d \left(\sum_{i=0}^k (-1)^{k-i}\binom{d+1}{k-i} L(i)\right) z^k
+\]
+satisfies $h^*(1) = d!\,[X^d] P(X)$.
+\end{lemma}
+
+\begin{proof}
+Interchanging the order of summation in $h^*(1)$ and applying the alternating binomial sum $\sum_{j=0}^{d-i} (-1)^j \binom{d+1}{j} = (-1)^{d-i}\binom{d}{d-i} = (-1)^{d-i}\binom{d}{i}$ gives
+\[
+  h^*(1) = \sum_{i=0}^d L(i) \sum_{j=0}^{d-i} (-1)^j \binom{d+1}{j}
+  = \sum_{i=0}^d (-1)^{d-i} \binom{d}{i} P(i)
+  = (\Delta^d P)(0),
+\]
+where $(\Delta P)(X) := P(X + 1) - P(X)$ is the forward difference operator. Since $\Delta$ lowers degree by $1$ and sends $c X^m$ to $m c X^{m-1} + O(X^{m-2})$, induction on $d$ gives $(\Delta^d P)(0) = d!\,[X^d] P(X)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:decay}]
+Part~(1) follows immediately by combining Lemma~\ref{lem:A} and Lemma~\ref{lem:Bprime} and canceling the common positive factor $(1 + r_k^n)^n > 0$:
+\begin{align*}
+  \left|h^*(Q_d; z_k)\right|
+  &\le \frac{4}{5}\exp\!\left(-\frac{529}{3200}(d - 63)\right)\frac{(1+r_k^n)^n}{n} L_0(d, k) \\
+  &\le \frac{4}{5}\exp\!\left(-\frac{529}{3200}(d - 63)\right)\left|h^*(T_+^{(d)}; z_k)\right|.
+\end{align*}
+For Part~(2), since $L_{T_+^{(d)}}(X) = \frac{1}{d!}\prod_{j=1}^d ((d+1)X + j)$ has leading coefficient $(d+1)^d/d!$, Lemma~\ref{lem:eval_one} yields $h^*(T_+^{(d)}; 1) = (d+1)^d$. Similarly, by~\eqref{eq:centered}, $L_{Q_d}(X - \tfrac{1}{2}) = \sum_{m=0}^{\lfloor d/2 \rfloor} q_{d,m} X^{d-2m}$ has the same degree-$d$ coefficient as $L_{Q_d}(X)$, namely $q_{d,0}$, so Lemma~\ref{lem:eval_one} yields $h^*(Q_d; 1) = d!\,q_{d,0} > 0$ for all $d \ge 1$.
+
+Now let $d \ge 1$ and $n = d + 1$. By Theorem~\ref{thm:Qpos} at $m = 0$ (since $e_0(d) = 1$), $q_{d,0} \le \frac{4\cdot 2^d}{\pi}$. By monotonicity of the Stirling sequence $s_n := n! / (\sqrt{2n}(n/e)^n) \le s_1 = e/\sqrt{2}$, we have $n! \le \frac{e}{\sqrt{2}}\sqrt{2n}(n/e)^n = n\sqrt{n}\,(n/e)^d$; dividing by $n = d + 1$ gives
+\[
+  d! \le \sqrt{d+1}\left(\frac{d+1}{e}\right)^d.
+\]
+Multiplying by $q_{d,0} \le 4\cdot 2^d/\pi$ and dividing by $h^*(T_+^{(d)}; 1) = (d+1)^d$ cancels $(d+1)^d$ identically:
+\[
+  \rho_d = \frac{d!\,q_{d,0}}{(d+1)^d}
+  \le \frac{\sqrt{d+1}\left(\frac{d+1}{e}\right)^d \cdot \frac{4\cdot 2^d}{\pi}}{(d+1)^d}
+  = \frac{4}{\pi}\sqrt{d+1}\left(\frac{2}{e}\right)^d.
+\]
+Since $e > 8/3$, we have $0 < 2/e < 3/4 < 1$, whence $0 < \rho_d \le \frac{4}{\pi}(d+1)(3/4)^d \to 0$ as $d \to \infty$.
+\end{proof}
+
+\subsection{Uniqueness of \texorpdfstring{$\gamma$}{gamma}-Expansion and Gamma Sign Theorem}\label{subsec:gamma}
+
+\begin{lemma}[Uniqueness of $\gamma$-Expansion]\label{lem:gamma_unique}
+If $\sum_{k=0}^{\lfloor d/2 \rfloor} \gamma_k z^k (1+z)^{d-2k} = \sum_{k=0}^{\lfloor d/2 \rfloor} \gamma'_k z^k (1+z)^{d-2k}$ in $\R[z]$, then $\gamma_j = \gamma'_j$ for every $0 \le j \le \lfloor d/2 \rfloor$.
+\end{lemma}
+
+\begin{proof}
+We proceed by strong induction on $j \le \lfloor d/2 \rfloor$. Extracting the coefficient of $z^j$ on both sides, every term with $k > j$ contributes $0$ (as it is divisible by $z^k$), while the term $k = j$ contributes $\gamma_j\cdot [z^0](1+z)^{d-2j} = \gamma_j$. Hence
+\[
+  \gamma_j + \sum_{k=0}^{j-1} \gamma_k [z^j]\!\big(z^k(1+z)^{d-2k}\big)
+  = \gamma'_j + \sum_{k=0}^{j-1} \gamma'_k [z^j]\!\big(z^k(1+z)^{d-2k}\big).
+\]
+By the induction hypothesis $\gamma_k = \gamma'_k$ for all $k < j$, so $\gamma_j = \gamma'_j$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:gammasign}]
+Let $d \ge 2$, let $P$ be palindromic of degree $d$ with $P(0) > 0$, and suppose $P$ has mixed root signature $(d-2, 2, 0)$:
+\[
+  P(z) = Q(z)\,\widetilde{P}(z),
+  \qquad Q(z) := (z - u)(z - u^{-1}),
+  \qquad \widetilde{P}(z) := ([z^d]P)\prod_{i=1}^{d-2}(z - r_i),
+\]
+where $r_1 < \dots < r_{d-2} < 0$ and $0 < u < 1$. Observe that
+\begin{equation}\label{eq:Q_gamma}
+  Q(z) = z^2 - (u + u^{-1})z + 1 = (1 + z)^2 - C_u z,
+  \qquad C_u := \frac{(1+u)^2}{u} > 4.
+\end{equation}
+In particular $Q(0) = 1$ and $z^2 Q(z^{-1}) = Q(z)$ for all $z \neq 0$.
+
+We first verify that $\widetilde{P}$ is palindromic of degree $d - 2$ with $\widetilde{P}(0) > 0$. Indeed, $\widetilde{P}(0) = P(0)/Q(0) = P(0) > 0$ and $\deg \widetilde{P} \le d - 2$. For every $z > u^{-1} > 1$, we have $Q(z) > 0$ and
+\[
+  Q(z)\cdot z^{d-2}\widetilde{P}(z^{-1}) = z^2 Q(z^{-1})\cdot z^{d-2}\widetilde{P}(z^{-1}) = z^d P(z^{-1}) = P(z) = Q(z)\widetilde{P}(z).
+\]
+Canceling $Q(z) \neq 0$ shows that the degree-$\le(d-2)$ polynomial $P_{\mathrm{rev}}(z) := \sum_{k=0}^{d-2} ([z^{d-2-k}]\widetilde{P}) z^k = z^{d-2}\widetilde{P}(z^{-1})$ agrees with $\widetilde{P}(z)$ on the infinite ray $(u^{-1}, \infty)$, so $P_{\mathrm{rev}} = \widetilde{P}$ identically, i.e.\ $\widetilde{P}$ is palindromic of degree $d - 2$.
+
+Next, because $\widetilde{P}$ is palindromic of degree $m' := d - 2$ with $\widetilde{P}(0) > 0$ and splits completely into the $m'$ distinct negative real roots $r_1 < \dots < r_{m'} < 0$, inversion $x \mapsto x^{-1}$ is an order-reversing involution on $\{r_1, \dots, r_{m'}\}$ and therefore satisfies $r_{m' + 1 - i} = r_i^{-1}$ for every $1 \le i \le m'$ (with $r_{(m'+1)/2} = -1$ when $m'$ is odd). Pairing $(z - r_i)(z - r_i^{-1}) = (1+z)^2 + c_i z$ ($c_i = (1+r_i)^2/(-r_i) > 0$) just as in Lemma~\ref{lem:ivt_neg} shows that $\widetilde{P}$ is strictly $\gamma$-positive of degree $d - 2$:
+\[
+  \widetilde{P}(z) = \sum_{s=0}^{M-1} \tilde{\gamma}_s\, z^s (1+z)^{(d-2)-2s},
+  \qquad M := \lfloor d/2 \rfloor \ge 1, \qquad \tilde{\gamma}_s > 0 \quad (0 \le s \le M - 1).
+\]
+Multiplying by $Q(z) = (1+z)^2 - C_u z$ from~\eqref{eq:Q_gamma} directly yields a $\gamma$-expansion of $P = Q\widetilde{P}$ of degree $d$:
+\begin{align*}
+  P(z)
+  &= \sum_{s=0}^{M-1} \tilde{\gamma}_s\, z^s (1+z)^{d-2s} - \sum_{s=0}^{M-1} C_u \tilde{\gamma}_s\, z^{s+1} (1+z)^{d-2(s+1)} \\
+  &= \sum_{j=0}^{M} \gamma_j\, z^j (1+z)^{d-2j},
+\end{align*}
+where $\gamma_j := \tilde{\gamma}_j \mathbf{1}_{j < M} - C_u \tilde{\gamma}_{j-1} \mathbf{1}_{j \ge 1}$ (equivalently $\Gamma_P(t) = (1 - C_u t)\Gamma_{\widetilde{P}}(t)$). Reading off the top index $j = M = \lfloor d/2 \rfloor$ gives
+\[
+  \gamma_M(P) = -C_u\, \tilde{\gamma}_{M-1} < 0,
+\]
+valid uniformly for both even and odd $d \ge 2$. By Lemma~\ref{lem:gamma_unique}, every $\gamma$-expansion of $P$ has this identical top coefficient $\gamma_M(P) < 0$.
+\end{proof}
+
+\subsection{Proof of the Two-Sided Asymptotic Phase Transition}\label{subsec:phase_proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:phase}]
+Recall that for every $d \ge 1$ and $\lambda \in \R$, $h^*_\lambda(z) = (1-\lambda)h^*(Q_d; z) + \lambda h^*(T_+^{(d)}; z)$ is palindromic of degree $d$ (Theorem~\ref{thm:geom}(4)) with $h^*_\lambda(0) = (1-\lambda)\cdot 1 + \lambda\cdot 1 = 1 > 0$. Set
+\[
+  \delta_d := \frac{4}{5}\exp\!\left(-\frac{529}{3200}(d - 63)\right) \xrightarrow[d\to\infty]{} 0.
+\]
+
+\medskip\noindent\textbf{Part~(1): Positive phase ($\lambda > 0$).}
+If $\lambda \ge 1$, Theorem~\ref{thm:pencil}(1) already gives signature $(d, 0, 0)$ and strict $\gamma$-positivity for every $d \ge d_0(\lambda) := 1$. Now assume $0 < \lambda < 1$, so $\frac{\lambda}{1-\lambda} > 0$. Choose $N \ge 63$ such that $\delta_d < \frac{\lambda}{1-\lambda}$ for all $d \ge N$, and fix any $d \ge N$. Set $z_0 := 0$ and $z_k := -r_k^{d+1}$ for $1 \le k \le \lfloor d/2 \rfloor$. At $k = 0$, $(-1)^0 h^*_\lambda(0) = 1 > 0$. For every $1 \le k \le \lfloor d/2 \rfloor$, Theorem~\ref{thm:decay}(1) gives $(-1)^k h^*(T_+^{(d)}; z_k) > 0$ and $|h^*(Q_d; z_k)| \le \delta_d \cdot (-1)^k h^*(T_+^{(d)}; z_k) < \frac{\lambda}{1-\lambda}\cdot (-1)^k h^*(T_+^{(d)}; z_k)$. Hence
+\begin{align*}
+  (-1)^k h^*_\lambda(z_k)
+  &= \lambda\big((-1)^k h^*(T_+^{(d)}; z_k)\big) + (1-\lambda)\big((-1)^k h^*(Q_d; z_k)\big) \\
+  &\ge \big(\lambda - (1-\lambda)\delta_d\big)\,(-1)^k h^*(T_+^{(d)}; z_k) > 0.
+\end{align*}
+By Lemma~\ref{lem:ivt_neg}, $h^*_\lambda(z)$ has signature $(d, 0, 0)$ and is strictly $\gamma$-positive for all $d \ge N$.
+
+\medskip\noindent\textbf{Part~(2): Negative phase ($\lambda < 0$).}
+Write $\lambda = -a$ with $a > 0$, so that $h^*_{-a}(z) = (1+a)h^*(Q_d; z) - a h^*(T_+^{(d)}; z)$ and $\frac{a}{1+a} \in (0, 1)$. Since both $\delta_d \to 0$ and $\rho_d \to 0$ (Theorem~\ref{thm:decay}(2)), choose $d_1(\lambda) \ge 63$ such that
+\[
+  \delta_d < \frac{a}{1+a}
+  \qquad\text{and}\qquad
+  \rho_d = \frac{h^*(Q_d; 1)}{h^*(T_+^{(d)}; 1)} < \frac{a}{1+a}
+  \qquad \forall\, d \ge d_1(\lambda).
+\]
+Fix any $d \ge d_1(\lambda)$ and set $M := \lfloor d/2 \rfloor \ge 31$ and $K := M - 1 \ge 30$.
+
+\emph{Step A (the $d - 2$ negative roots):} Consider the $M$ \emph{strictly negative} test points $z_1 > z_2 > \dots > z_M \ge -1$ (deliberately excluding $z_0 = 0$, where $h^*(T_+^{(d)}; 0) = h^*(Q_d; 0) = 1$ prevents dominance). For every $1 \le k \le M$, Theorem~\ref{thm:decay}(1) gives
+\[
+  (1+a)\left|h^*(Q_d; z_k)\right|
+  \le (1+a)\delta_d \cdot (-1)^k h^*(T_+^{(d)}; z_k)
+  < a \cdot (-1)^k h^*(T_+^{(d)}; z_k),
+\]
+whence
+\[
+  (-1)^{k-1} h^*_{-a}(z_k)
+  = a\big((-1)^k h^*(T_+^{(d)}; z_k)\big) - (1+a)\big((-1)^k h^*(Q_d; z_k)\big) > 0.
+\]
+Thus $h^*_{-a}$ strictly alternates sign across the $M$ points $z_1 > z_2 > \dots > z_M \ge -1$. By the Intermediate Value Theorem, there exist $K = M - 1$ distinct roots in the open intervals $(z_{k+1}, z_k) \subset (-1, 0)$ ($1 \le k \le K$). By palindromicity, their reciprocals give $K = M - 1$ distinct roots in $(-\infty, -1)$. When $d = 2M$ is even, this yields $2K = 2M - 2 = d - 2$ distinct negative roots; when $d = 2M + 1$ is odd, palindromicity additionally forces $h^*_{-a}(-1) = 0$, yielding $2K + 1 = 2M - 1 = d - 2$ distinct negative roots.
+
+\emph{Step B (the positive reciprocal pair):} At $z = 0$, $h^*_{-a}(0) = 1 > 0$. At $z = 1$, since $h^*(T_+^{(d)}; 1) = (d+1)^d > 0$ and $\rho_d < \frac{a}{1+a}$, we have
+\[
+  h^*_{-a}(1) = h^*(T_+^{(d)}; 1)\big((1+a)\rho_d - a\big) < 0.
+\]
+By the Intermediate Value Theorem on $[0, 1]$, there exists $u \in (0, 1)$ with $h^*_{-a}(u) = 0$. Palindromicity immediately yields the distinct reciprocal root $u^{-1} \in (1, \infty)$ with $h^*_{-a}(u^{-1}) = u^{-d} h^*_{-a}(u) = 0$.
+
+\emph{Step C (complete factorization and negative top $\gamma$):} Together Steps~A and~B exhibit $(d - 2) + 2 = d$ pairwise distinct real roots of $h^*_{-a}$ (since every negative root is $< 0 < u < 1 < u^{-1}$). Because $[z^d] h^*_{-a} = h^*_{-a}(0) = 1 \neq 0$, we have $\deg h^*_{-a} = d$, so the linear factors divide $h^*_{-a}$ and exhaust it up to the leading coefficient $1$:
+\[
+  h^*_{-a}(z) = (z - u)(z - u^{-1}) \prod_{i=1}^{d-2} (z - r_i).
+\]
+Thus $h^*_{-a}$ has mixed root signature $(d - 2, 2, 0)$. Applying Theorem~\ref{thm:gammasign} immediately yields $\gamma_{\lfloor d/2 \rfloor}(h^*_{-a}) < 0$.
+
+Finally, solving $\frac{4}{5}\exp(-\frac{529}{3200}(d - 63)) < \frac{|\lambda|}{1 + |\lambda|}$ and $\frac{4}{\pi}\sqrt{d+1}(2/e)^d < \frac{|\lambda|}{1 + |\lambda|}$ shows that $d_0(\lambda), d_1(\lambda) = O(\log(1/|\lambda|))$ as $|\lambda| \to 0^+$.
+\end{proof}
+
+% ============================================================================
+\section{Finite-Dimension Phase Portrait (\texorpdfstring{$d = 2, \dots, 10$}{d = 2,...,10}) and Open Problems}\label{sec:numerics}
+% ============================================================================
+
+Theorem~\ref{thm:phase} governs the \emph{asymptotic} limit $d \to \infty$ at any fixed $\lambda \neq 0$. It is equally illuminating to examine the exact transition in each finite dimension $d$. Two exact rational thresholds emerge naturally from our analysis:
+\begin{equation}\label{eq:thresholds}
+  \lambda_{\mathrm{vol}}(d) := -\frac{\rho_d}{1 - \rho_d}
+  \qquad\text{and}\qquad
+  \lambda_{\gamma,\mathrm{top}}(d) := -\frac{\gamma_{\lfloor d/2 \rfloor}(Q_d)}{\gamma_{\lfloor d/2 \rfloor}(T_+^{(d)}) - \gamma_{\lfloor d/2 \rfloor}(Q_d)}.
+\end{equation}
+Here $\lambda_{\mathrm{vol}}(d)$ is the exact parameter where $h^*_\lambda(1) = 0$ (signaling the birth of a double positive root at $z = 1$ which splits into the reciprocal pair $u, u^{-1}$ for $\lambda < \lambda_{\mathrm{vol}}(d)$), while $\lambda_{\gamma,\mathrm{top}}(d)$ is the exact parameter where the top $\gamma$-coefficient $\gamma_{\lfloor d/2 \rfloor}(h^*_\lambda)$ vanishes. We emphasize that $\lambda_{\gamma,\mathrm{top}}(d)$ is a \emph{necessary} upper bound for loss of all-negative real-rootedness (by Theorem~\ref{thm:gammasign} and Lemma~\ref{lem:ivt_neg}), not a priori proved to equal the exact boundary of real-rootedness for all $d$; however, exact symbolic computation for $d = 2, \dots, 10$ shows a remarkably rigid three-regime portrait.
+
 \begin{table}[t]
 \centering
-\caption{Exact $h^*(\Sigma_d; z)$ and $\gamma(\Sigma_d)$ coefficients for $d = 1, \dots, 6$ (all real-rooted and strictly $\gamma$-positive).}\label{tab:lowdim}
+\caption{Exact $h^*(\Sigma_d; z)$ and $\gamma(\Sigma_d)$ coefficients for $d = 1, \dots, 6$ (all with signature $(d, 0, 0)$ and strictly positive $\gamma$-vectors; certified by Theorem~\ref{thm:pencil}).}\label{tab:lowdim}
 \smallskip
 \begin{tabular}{cll}
 \toprule
@@ -166,107 +877,102 @@ $6$ & $1,\, 3032,\, 48133,\, 109418,\, 48133,\, 3032,\, 1$ & $1,\, 3026,\, 36014
 \end{tabular}
 \end{table}
 
-\section{Proof Architecture}
+\begin{table}[t]
+\centering
+\caption{Exact finite-dimension phase diagnostics for $d = 2, \dots, 10$: normalized volumes $h^*(Q_d; 1)$ and $h^*(T_+^{(d)}; 1) = (d+1)^d$, exact volume ratio $\rho_d$, exact thresholds $\lambda_{\mathrm{vol}}(d)$ and $\lambda_{\gamma,\mathrm{top}}(d)$ from~\eqref{eq:thresholds}, observed trigonometric dominance ratio $\varepsilon_d = \max_{1 \le k \le \lfloor d/2 \rfloor}|h^*(Q_d; z_k)/h^*(T_+^{(d)}; z_k)|$, and numerically verified root signatures in the three regimes $\lambda < \lambda_{\mathrm{vol}}$, $\lambda \in (\lambda_{\mathrm{vol}}, \lambda_{\gamma,\mathrm{top}})$, and $\lambda > \lambda_{\gamma,\mathrm{top}}$.}\label{tab:phase}
+\smallskip
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}rrrrrrrc@{}}
+\toprule
+$d$ & $h^*(Q_d; 1)$ & $(d+1)^d$ & $\rho_d$ & $\lambda_{\mathrm{vol}}(d)$ & $\lambda_{\gamma,\mathrm{top}}(d)$ & $\varepsilon_d$ & Signatures (low / mid / high) \\
+\midrule
+$2$  & $6$              & $9$                & $0.666667$ & $-2.0000$ & $-0.6667$ & $0.400000$ & $(0,2,0)\,/\,(0,0,2)\,/\,(2,0,0)$ \\
+$3$  & $32$             & $64$               & $0.500000$ & $-1.0000$ & $-0.7500$ & $0.378641$ & $(1,2,0)\,/\,(1,0,2)\,/\,(3,0,0)$ \\
+$4$  & $230$            & $625$              & $0.368000$ & $-0.5823$ & $-0.4842$ & $0.326241$ & $(2,2,0)\,/\,(2,0,2)\,/\,(4,0,0)$ \\
+$5$  & $2{,}112$        & $7{,}776$          & $0.271605$ & $-0.3729$ & $-0.3359$ & $0.245202$ & $(3,2,0)\,/\,(3,0,2)\,/\,(5,0,0)$ \\
+$6$  & $23{,}548$       & $117{,}649$        & $0.200155$ & $-0.2502$ & $-0.2226$ & $0.195099$ & $(4,2,0)\,/\,(4,0,2)\,/\,(6,0,0)$ \\
+$7$  & $309{,}248$      & $2{,}097{,}152$    & $0.147461$ & $-0.1730$ & $-0.1616$ & $0.153505$ & $(5,2,0)\,/\,(5,0,2)\,/\,(7,0,0)$ \\
+$8$  & $4{,}675{,}014$  & $43{,}046{,}721$   & $0.108603$ & $-0.1218$ & $-0.1133$ & $0.119298$ & $(6,2,0)\,/\,(6,0,2)\,/\,(8,0,0)$ \\
+$9$  & $79{,}969{,}280$ & $10^9$             & $0.079969$ & $-0.0869$ & $-0.0827$ & $0.091872$ & $(7,2,0)\,/\,(7,0,2)\,/\,(9,0,0)$ \\
+$10$ & $1{,}527{,}092{,}468$ & $25{,}937{,}424{,}601$ & $0.058876$ & $-0.0626$ & $-0.0593$ & $0.070234$ & $(8,2,0)\,/\,(8,0,2)\,/\,(10,0,0)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-\subsection{Palindromic IVT Criterion and Reduction to Sign Alternation}
+Table~\ref{tab:phase} exposes two notable features: (i) for every tested $d \in \{2, \dots, 10\}$, $\lambda_{\mathrm{vol}}(d) < \lambda_{\gamma,\mathrm{top}}(d) < 0$, with a single conjugate pair of roots migrating along the unit circle from $z = -1$ at $\lambda = \lambda_{\gamma,\mathrm{top}}(d)$ (forming a double root at $z = -1$ for even $d$, or a triple root with the fixed root $-1$ for odd $d$) to $z = +1$ at $\lambda = \lambda_{\mathrm{vol}}(d)$ before splitting into $(u, u^{-1})$; and (ii) both thresholds decay exponentially to $0^-$ at rate $\sim \sqrt{3}(2/e)^{d+1}$, consistent with the local central limit theorem for the sum of $d + 1$ independent $\mathrm{Uniform}[0, 2]$ variables.
 
-Let $P \in \R[z]$ be palindromic of degree $d \ge 1$ with $P(0) > 0$. Suppose there exist strictly decreasing test points $0 \ge z_0 > z_1 > \dots > z_{\lfloor d/2 \rfloor} \ge -1$ such that $(-1)^k P(z_k) > 0$ for all $0 \le k \le \lfloor d/2 \rfloor$. By the Intermediate Value Theorem, $P$ has at least one root in each open interval $(z_k, z_{k-1}) \subset (-1, 0)$ ($1 \le k \le \lfloor d/2 \rfloor$); palindromicity $P(1/r) = r^{-d} P(r)$ supplies $\lfloor d/2 \rfloor$ reciprocal roots in $(-\infty, -1)$, and when $d$ is odd, $P(-1) = -P(-1) = 0$ supplies the remaining root at $-1$. Hence $P$ has $d$ distinct negative real roots, factors into quadratic pairs $(z - r)(z - 1/r) = (1+z)^2 + (-r - 1/r - 2)z$ (times $(1+z)$ if $d$ is odd) with $-r - 1/r - 2 = (1+r)^2/(-r) > 0$, and is therefore strictly $\gamma$-positive.
+This motivates the following natural open problems, explicitly separating what remains unproved from Theorems~\ref{thm:geom}--\ref{thm:phase}:
 
-Crucially, because $h^*_\lambda(z) = h^*(T_+^{(d)}; z) + (\lambda - 1) h^*(R_d; z)$ and $\lambda - 1 \ge 0$, proving the simultaneous sign conditions
-\begin{equation}\label{eq:signs}
-  (-1)^k h^*(T_+^{(d)}; z_k) > 0 \qquad\text{and}\qquad (-1)^k h^*(R_d; z_k) > 0
-  \qquad (1 \le k \le \lfloor d/2 \rfloor)
-\end{equation}
-at a \emph{single} strictly decreasing test sequence $0 > z_1 > \dots > z_{\lfloor d/2 \rfloor} \ge -1$ simultaneously yields Theorem~\ref{thm:main} for all $\lambda \ge 1$, for $\Sigma_d$, and (upon factoring out $z < 0$ on $u_j = z_{j+1}$) for $\tilde{h}^*(R_d; z)$.
-
-\subsection{Asymptotic Analytic Proof for All \texorpdfstring{$d \ge 63$}{d >= 63} (\texorpdfstring{$n = d + 1 \ge 64$}{n = d + 1 >= 64})}
-
-For each $1 \le k \le \lfloor d/2 \rfloor$, set $h := \pi / n$, $r_k := \sin(kh) / \sin((k+1)h) \in [\tfrac{1}{2}, 1]$, and
-\[
-  z_k := -r_k^n \in [-1, 0), \qquad
-  L_0(d, k) := \left(\frac{\sin((k+1)h)}{\sin h}\right)^n.
-\]
-The sequence $k \mapsto r_k$ is strictly increasing (since $\sin(bh)\sin((a+1)h) - \sin(ah)\sin((b+1)h) = \sin((b-a)h)\sin h > 0$), so $0 > z_1 > \dots > z_{\lfloor d/2 \rfloor} \ge -1$. Both signs in~\eqref{eq:signs} follow immediately from comparing two bounds at $z_k$:
-
-\begin{lemma}[Constructive-Interference Lower Bound, Lemma A]\label{lem:A}
-For all $d \ge 63$ ($n \ge 64$) and all $1 \le k \le \lfloor d/2 \rfloor$:
-\[
-  (-1)^k \frac{h^*(T_+^{(d)}; z_k)}{(1 + r_k^n)^n} > \frac{1}{n} L_0(d, k).
-\]
-\end{lemma}
-
-\begin{proof}[Proof sketch (fully formalized in \texttt{EhrhartLemmaA.lean})]
-By $n$-th root multisection of $(1 - r_k \zeta)^{-n}$ at odd $2n$-th roots of unity $\theta_m = (2m+1)h$,
-\[
-  (-1)^k \frac{h^*(T_+^{(d)}; -r_k^n)}{(1 + r_k^n)^n}
-  = \frac{1}{n} \sum_{m=0}^{n-1} \operatorname{Re}(T_m),
-  \qquad T_m := (-1)^k (1 - r_k e^{i\theta_m})^{-n}.
-\]
-The conjugate pair $m = 0, n-1$ satisfies $1 - r_k e^{ih} = \frac{\sin h}{\sin((k+1)h)} e^{-ikh}$, giving $\operatorname{Re}(T_0) = \operatorname{Re}(T_{n-1}) = L_0(d,k)$ and contributing $+2 L_0 / n$. Every other term satisfies $|T_m| / L_0 = (1 + 4 A_k B_m)^{-n/2}$ with $A_k = \sin(kh)\sin((k+1)h)/\sin^2 h$ and $B_m = \sin(mh)\sin((m+1)h)$.
-\begin{itemize}
-  \item \textbf{Case A1 ($k \ge \frac{4}{5}\sqrt{n}$):} Concavity $\log(1+u) \ge (\log 2)u$ on $[0,1]$ yields $\sum_{m=1}^{\lfloor d/2 \rfloor} |T_m|/L_0 \le \sum_{m \ge 1} e^{-\frac{7}{5} m^2} + \frac{n}{2} 2^{-n/2} < 0.41 < \tfrac{1}{2}$.
-  \item \textbf{Case A2 ($1 \le k < \frac{4}{5}\sqrt{n}$):} Writing $\psi(\theta) = k\theta - \arctan\frac{r_k \sin\theta}{1 - r_k\cos\theta}$, we have $\psi(h) = 0$ and $0 \le \psi'(\theta) \le \frac{(2k+1)^3 h^2}{12} + \frac{2k+1}{2} A_k \theta^2$ using only a first derivative. Integrating from $h$ to $\theta_m$ shows $0 \le n\psi(\theta_m) \le \pi/2$, hence $\operatorname{Re}(T_m) \ge 0$ (zero negative contribution!), whenever $\sqrt{k(k+1)}(2m+1) \le 0.47\, n^{2/3}$. The remaining tail sums geometrically to $< 0.31 < \tfrac{1}{2}$. \qedhere
-\end{itemize}
-\end{proof}
-
-\begin{lemma}[Exponentially Small Core Bound, Lemma B]\label{lem:B}
-For all $d \ge 63$ ($n \ge 64$) and all $1 \le k \le \lfloor d/2 \rfloor$:
-\[
-  \left|\frac{h^*(Q_d; z_k)}{(1 + r_k^n)^n}\right| < \frac{1}{n} L_0(d, k).
-\]
-\end{lemma}
-
-\begin{proof}[Proof sketch]
-Set $\alpha := -n \log r_k \ge 0$ and $R_k := \sqrt{\pi^2 + \alpha^2} \le \frac{7}{10} n$ (the case $r_k = 1$, $\alpha = 0$ follows by right-continuity $\alpha \to 0^+$). Substituting~\eqref{eq:centered} into the generating function at $z = -e^{-\alpha}$ gives
-\[
-  e^{-\alpha/2}\frac{h^*(Q_d; -e^{-\alpha})}{(1 + e^{-\alpha})^n}
-  = \sum_{m=0}^{\lfloor d/2 \rfloor} q_{d,m}\, S_{d-2m}(\alpha),
-  \qquad S_j(\alpha) := \sum_{t=0}^\infty (-1)^t \left(t + \tfrac{1}{2}\right)^j e^{-\alpha(t + 1/2)}.
-\]
-By differentiating the Mittag-Leffler partial fraction of $\pi\csc(\pi z)$ (via Mathlib's \texttt{Cotangent.lean}) and bounding the tail by an integral, $|S_j(\alpha)| \le 2\,j!\,(1 + R_k/4)/R_k^{j+1}$ for \emph{all} $j \ge 0$. Elementary monotonicity of $\log(1 + R^2 u^2)$ yields
-\[
-  e_m(d) \le \left(\frac{n}{2x}\right)^{2m} \exp(n C(x)),
-  \qquad C(x) := \tfrac{1}{2}\log(1 + x^2) - 1 + \frac{\arctan x}{x} \quad (\forall x > 0),
-\]
-while the tangent-line identity $\cot(c+t) + \cot(c-t) - 2\cot c = \frac{2\cos c \sin^2 t}{\sin c\sin(c+t)\sin(c-t)} \ge 0$ proves $r_k^{1/2} \frac{\sin((k+1)h)}{\sin h} \ge \frac{97}{100}\frac{n}{R_k}$ for all $n \ge 64$. Combining~\eqref{eq:qbounds}, Stirling's inequality, and a $3$-piece choice $x \in \{\tfrac{1}{2}, 2, 16\}$ across $\mu = \frac{2m}{n} \in [0,\tfrac{1}{4}], [\tfrac{1}{4},\tfrac{3}{4}], [\tfrac{3}{4},1]$ yields a uniform exponential rate $\le -\frac{11}{50} = -0.22$. For all $n \ge 64$, the total prefactor times $e^{-11n/50}$ is $\le \frac{4}{5} < 1$, proving Lemma~\ref{lem:B}.
-\end{proof}
-
-\subsection{Exact Kernel-Verified Finite Base (\texorpdfstring{$1 \le d \le 62$}{1 <= d <= 62})}
-
-For every $1 \le d \le 62$, we supply explicit dyadic rational witnesses $z_k = -p_k / q_k$ ($1 \le k \le \lfloor d/2 \rfloor$, with $q_k = 2^{b_k}$, $1 \le p_k \le 9$, $0 \le b_k \le 63$) together with exact nonnegative integer certificate tables for $\binom{d+1}{j}$, $L_T(d, t)$, $L_Q(d, t)$, $h^*_T(d, k)$, $h^*_Q(d, k)$, and $h^*_R(d, k)$ on $0 \le k \le \lfloor d/2 \rfloor$. Inside \texttt{EhrhartFiniteBase.lean}, a division-free, exponentiation-free, pure-$\N$ verifier \texttt{checkDim} checks every table against its definition using Pascal step recurrences (\texttt{checkBinom}), ascending factorials (\texttt{ascFac}, scaling by $d!$ to eliminate division), alternating convolutions (\texttt{convAltAux}), and palindromic extension (\texttt{mkPalin}, justified by Theorem~\ref{thm:geom}), then evaluates $q_k^d\, h^*(-p_k / q_k)$ via a zero-branch paired-natural Horner fold (\texttt{hornerNegNatAux}, recursion depth $\le d + 2$). Each $d \in \{1,\dots,62\}$ is discharged by standard kernel reduction (\texttt{by decide}, with \emph{zero} \texttt{native\_decide}).
-
-\section{Open Problem: The Regime \texorpdfstring{$\lambda \in [0, 1)$}{lambda in [0, 1)} and Ferroni--McGinnis Conjecture 5.12}
-
-We explicitly emphasize the boundary of what is proved in Theorem~\ref{thm:main}. For $\lambda \in [0, 1)$, the coefficient $\lambda - 1$ in $h^*_\lambda = h^*(T_+^{(d)}) + (\lambda - 1) h^*(R_d)$ becomes negative, so constructive dominance of $T_+^{(d)}$ over $Q_d$ does not apply. In particular, the endpoint $\lambda = 0$ is the core polytope $Q_d = \mathcal{R}_{d+1,(2,\dots,2)}$, whose real-rootedness is the central $r = 2$ case of Conjecture~5.12 of Ferroni and McGinnis~\cite{FerroniMcGinnis2025}.
-
-\begin{conjecture}[Full Interlacing and $\lambda \in [0, 1)$ Regime]\label{conj:open}
+\begin{conjecture}[Open Endpoint $\lambda = 0$, $\gamma$-Interlacing, and Exact Finite-$d$ Window]\label{conj:open}
 For every $d \ge 1$:
-\begin{enumerate}
-  \item $h^*(Q_d; z)$ has $d$ distinct negative real roots and strictly positive $\gamma$-vector (Ferroni--McGinnis~\cite[Conjecture~5.12]{FerroniMcGinnis2025}, central prism slice $\mathcal{R}_{d+1,(2,\dots,2)}$).
-  \item For every $d \ge 2$, passing to the $\gamma$-polynomials $\Gamma_P(u) := \sum_{j=0}^{\lfloor d/2 \rfloor} \gamma_j(P) u^j$, the roots strictly interlace as $\Gamma_{Q_d}(u) \prec \Gamma_{T_+^{(d)}}(u)$, which implies that $h^*_\lambda(z)$ has $d$ distinct negative real roots and is strictly $\gamma$-positive for \emph{all} $\lambda \ge 0$.
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Central $r = 2$ Ferroni--McGinnis Conjecture ($\lambda = 0$):} $h^*(Q_d; z) = h^*(\mathcal{R}_{d+1,(2,\dots,2)}; z)$ has signature $(d, 0, 0)$ and strictly positive $\gamma$-vector (a special case of~\cite[Conjecture~5.12]{FerroniMcGinnis2025}).
+  \item \textbf{Strict $\gamma$-interlacing:} For every $d \ge 2$, the $\gamma$-polynomials satisfy strict root interlacing $\Gamma_{Q_d}(u) \prec \Gamma_{T_+^{(d)}}(u)$, which implies signature $(d, 0, 0)$ and strict $\gamma$-positivity of $h^*_\lambda(z)$ for \emph{every} $\lambda \ge 0$ in every dimension $d \ge 2$ (and trivially for $d = 1$, where $h^*_\lambda(z) = 1 + z$).
+  \item \textbf{Exact finite-$d$ phase window:} For every $d \ge 2$, $\lambda_{\mathrm{vol}}(d) < \lambda_{\gamma,\mathrm{top}}(d) < 0$, and the root signature of $h^*_\lambda(z)$ is $(d-2, 2, 0)$ for $\lambda < \lambda_{\mathrm{vol}}(d)$, $(d-2, 0, 2)$ for $\lambda \in (\lambda_{\mathrm{vol}}(d), \lambda_{\gamma,\mathrm{top}}(d))$, and $(d, 0, 0)$ for $\lambda > \lambda_{\gamma,\mathrm{top}}(d)$.
 \end{enumerate}
 \end{conjecture}
 
-\section{Zero-Trust Multi-Kernel Lean~4 Verification}
+% ============================================================================
+\section{Zero-Trust Multi-Kernel Lean~4 Formalization and Reproducibility}\label{sec:lean}
+% ============================================================================
 
 {\sloppy
-Every result in Theorems~\ref{thm:geom}--\ref{thm:main} is formalized in Lean~4 (\texttt{v4.37.1}, Mathlib \texttt{v4.37.1}) across seven modules in \texttt{StellatedTower/}: \texttt{EhrhartDefs}, \texttt{EhrhartGeometry}, \texttt{EhrhartPoisson}, \texttt{EhrhartCentered}, \texttt{EhrhartLemmaA}, \texttt{EhrhartLemmaB}, and \texttt{EhrhartFiniteBase}. Following the zero-trust specification protocol~\cite{Sutherland2026}, the public contract \texttt{ChallengeV3.lean} depends strictly on \texttt{Mathlib} and the theorem-free definitions in \texttt{EhrhartDefs.lean}. The solution module \texttt{Results/AllV3.lean} discharges all seven contract declarations with zero \texttt{sorry}, zero custom axioms, zero \texttt{native\_decide}, and strictly the three standard Lean axioms $\{\texttt{propext}, \texttt{Quot.sound}, \texttt{Classical.choice}\}$:
-\begin{itemize}\setlength\itemsep{2pt}
-  \item Theorem~\ref{thm:geom}: {\small\texttt{theorem9\_geometry\_integrality\_and\_reflexivity}} and\\ {\small\texttt{theorem9\_ehrhart\_reciprocity\_and\_palindromicity}};
-  \item Theorem~\ref{thm:Qpos}: {\small\texttt{theorem10\_Q\_centered\_and\_ehrhart\_positivity}} (with the explicit Dirichlet--Sinc integral formula and bound~\eqref{eq:qbounds} proved in \texttt{EhrhartCentered.lean} and kernel-verified transitively as dependencies of Theorem~\ref{thm:main});
-  \item Theorem~\ref{thm:main}: {\small\texttt{theorem11\_semi\_infinite\_pencil}},\\ {\small\texttt{theorem11\_stellated\_simplex\_real\_rooted\_and\_gamma\_pos}}, and\\ {\small\texttt{theorem11\_protruding\_ray\_real\_rooted\_and\_gamma\_pos}};
-  \item Anti-drift anchor: {\small\texttt{witness\_v3\_ehrhart\_anchors}} (exact $h^*(\Sigma_d)$ coefficients for $d = 1,\dots,4$ and 3D counts $|T|=35, |Q|=19, |\Sigma|=51$).
-\end{itemize}
-All proofs are independently replayed and cross-checked across all six Lean~\texttt{v4.37.1} kernels (\texttt{leanchecker}, \texttt{leanchecker-paranoid}, \texttt{lean4lean}, \texttt{nanoda\_bin}, \texttt{con-leche} with \texttt{-{}-verified -{}-compare}, and \texttt{con-ron} with \texttt{-{}-verified -{}-compare}; $53{,}061$--$55{,}086$ exported declarations) via \texttt{scripts/verify\_lean\_v3.ps1} and \texttt{scripts/verify\_lean\_v3.sh}, with the SHA-256 manifest recorded in \texttt{lean4/SHA256SUMS\_v3}.
+Every theorem in Sections~\ref{sec:geom}--\ref{sec:phase} (Theorems~\ref{thm:geom} and~\ref{thm:Qpos}--\ref{thm:phase}, including Lemmas~\ref{lem:A}, \ref{lem:Bprime}, \ref{lem:eval_one}, \ref{lem:gamma_unique}, and the 62-dimension finite base) has been formally proved in Lean~4 (\texttt{v4.37.1}, Mathlib \texttt{v4.37.1}) across eight modules in \texttt{lean4/StellatedTower/} (\texttt{EhrhartDefs} plus seven proof modules: \texttt{EhrhartGeometry}, \texttt{EhrhartPoisson}, \texttt{EhrhartCentered}, \texttt{EhrhartLemmaA}, \texttt{EhrhartLemmaB}, \texttt{EhrhartFiniteBase}, \texttt{EhrhartPhaseTransition}) together with \texttt{lean4/Results/AllV3.lean}. Following the zero-trust specification--comparator protocol~\cite{Sutherland2026}, the public contract \texttt{lean4/ChallengeV3.lean} imports \emph{only} the theorem-free definitions in \texttt{EhrhartDefs.lean}, and \texttt{lean4/Results/AllV3.lean} discharges all ten contract declarations with zero \texttt{sorry}, zero custom \texttt{axiom}, zero \texttt{native\_decide}, zero \texttt{implemented\_by}, zero \texttt{unsafe}, zero \texttt{set\_option} overrides, and strictly the three standard Lean axioms $\{\texttt{propext}, \texttt{Quot.sound}, \texttt{Classical.choice}\}$ (checked explicitly by \texttt{lean4/AxiomsCheckV3.lean}). Table~\ref{tab:lean} gives the exact correspondence.
+
+\begin{table}[t]
+\centering
+\caption{Exact mapping between paper theorems and zero-trust Lean~4 contract declarations in \texttt{ChallengeV3.lean} / \texttt{Results/AllV3.lean} (all 10/10 verified by all 6 independent Lean~\texttt{v4.37.1} kernels).}\label{tab:lean}
+\smallskip
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Paper Result & Lean~4 Contract Declaration (\texttt{ResultsV3.*}) & Core Proof Module \\
+\midrule
+Theorem~\ref{thm:geom}(1)--(3) & \texttt{theorem9\_geometry\_integrality\_and\_reflexivity} & \texttt{EhrhartGeometry} \\
+Theorem~\ref{thm:geom}(3)--(4) & \texttt{theorem9\_ehrhart\_reciprocity\_and\_palindromicity} & \texttt{EhrhartGeometry} \\
+Theorem~\ref{thm:Qpos} & \texttt{theorem10\_Q\_centered\_and\_ehrhart\_positivity} & \texttt{EhrhartCentered} \\
+Theorem~\ref{thm:pencil}(1) & \texttt{theorem11\_semi\_infinite\_pencil} & \texttt{EhrhartFiniteBase}, \texttt{LemmaA/B} \\
+Theorem~\ref{thm:pencil}(2) & \texttt{theorem11\_stellated\_simplex\_real\_rooted\_and\_gamma\_pos} & \texttt{EhrhartFiniteBase}, \texttt{LemmaA/B} \\
+Theorem~\ref{thm:pencil}(3) & \texttt{theorem11\_protruding\_ray\_real\_rooted\_and\_gamma\_pos} & \texttt{EhrhartFiniteBase}, \texttt{LemmaA/B} \\
+Theorem~\ref{thm:decay} & \texttt{theorem12a\_quantitative\_dominance\_and\_volume\_decay} & \texttt{EhrhartPhaseTransition}, \texttt{LemmaB} \\
+Theorem~\ref{thm:gammasign} & \texttt{theorem12b\_gamma\_top\_sign\_from\_root\_signature} & \texttt{EhrhartPhaseTransition} \\
+Theorem~\ref{thm:phase} & \texttt{theorem12c\_two\_sided\_asymptotic\_phase\_transition} & \texttt{EhrhartPhaseTransition} \\
+Table~\ref{tab:lowdim} ($d=1\text{--}4$) & \texttt{witness\_v3\_ehrhart\_anchors} & \texttt{Results/AllV3} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Multi-kernel verification and cryptographic reproducibility.}
+Exported pure NDJSON streams generated by \texttt{leanexport} from \texttt{ChallengeV3} and \texttt{Results.AllV3} are replayed across all six independent Lean~\texttt{v4.37.1} kernels via \texttt{scripts/verify\_lean\_v3.sh} (Linux/macOS) and \texttt{scripts/verify\_lean\_v3.ps1} (Windows):
+\begin{enumerate}[leftmargin=*,itemsep=1pt]
+  \item \texttt{leanchecker} (reference C++ kernel) — \texttt{PASS};
+  \item \texttt{leanchecker-paranoid} (paranoid C++ kernel) — \texttt{PASS};
+  \item \texttt{lean4lean} (Lean-in-Lean verified kernel; $53{,}262$ declarations) — \texttt{PASS};
+  \item \texttt{nanoda\_bin} (Rust kernel with strict axiom whitelist; $55{,}287$ declarations) — \texttt{PASS};
+  \item \texttt{con-leche} with \texttt{-{}-verified -{}-compare} (Rocq-verified kernel + specification comparator; $53{,}265$ declarations, $10/10$ challenge axioms justified) — \texttt{PASS};
+  \item \texttt{con-ron} with \texttt{-{}-verified -{}-compare} (Rust kernel + specification comparator; $53{,}265$ declarations, $10/10$ challenge axioms justified) — \texttt{PASS}.
+\end{enumerate}
+The cryptographic manifest \texttt{lean4/SHA256SUMS\_v3} locks all $17$ artifact files (the eight \texttt{StellatedTower/} modules, \texttt{Results/AllV3.lean}, \texttt{AxiomsCheckV3.lean}, \texttt{ChallengeV3.lean}, \texttt{comparator\_v3.json}, both verification scripts, and the three toolchain/manifest files \texttt{lean-toolchain}, \texttt{lakefile.toml}, \texttt{lake-manifest.json}) and is verified by default before building. Public continuous integration on clean \texttt{ubuntu-latest} runners is configured in \texttt{.github/workflows/verify\_v3.yml} on branch \texttt{v3-ehrhart}, archiving the full six-kernel replay log and manifest as downloadable workflow artifacts.
 \par}
 
 \begin{thebibliography}{99}
 
+\bibitem{AdiprasitoZhang2026}
+K.~A. Adiprasito and M.~Zhang, \emph{Unimodality of the hypersimplex}, arXiv:2612.39016 (2026).
+
 \bibitem{Athanasiadis2018}
 C.~A. Athanasiadis, \emph{Gamma-positivity in combinatorics and geometry}, S\'em. Lothar. Combin. \textbf{77} (2018), Art.~B77i, 64 pp.
 
+\bibitem{AthanasiadisWagner2026}
+C.~A. Athanasiadis and D.~G. Wagner, \emph{Veronese sections and interlacing matrices of polynomials and formal power series}, Math. Proc. Cambridge Philos. Soc. (2026), arXiv:2404.12989.
+
 \bibitem{Branden2015}
 P.~Br\"and\'en, \emph{Unimodality, log-concavity, real-rootedness and beyond}, in \emph{Handbook of Enumerative Combinatorics}, Discrete Math. Appl., CRC Press, 2015, pp.~437--483.
+
+\bibitem{CaoFu2026}
+Y.~Cao and H.~Fu, \emph{Real-rooted Ehrhart $h^*$-polynomials of crown posets and wheel and whirl matroids}, arXiv:2610.40496 (2026).
 
 \bibitem{FerroniHigashitani2024}
 L.~Ferroni and A.~Higashitani, \emph{Examples and counterexamples in Ehrhart theory}, arXiv:2307.10852 (2024).
@@ -279,6 +985,9 @@ L.~Ferroni and D.~McGinnis, \emph{Lattice points in slices of prisms}, Canad. J.
 
 \bibitem{GuoKang2026}
 P.~L. Guo and M.~Kang, \emph{Palindromic real-rooted polynomials and $h$-vectors of polytopes}, arXiv:2609.00781 (2026).
+
+\bibitem{Jochemko2018}
+K.~Jochemko, \emph{On the real-rootedness of the Veronese construction for rational formal power series}, Int. Math. Res. Not. IMRN \textbf{2018} (2018), no.~15, 4780--4798.
 
 \bibitem{Kauts2026}
 A.~Kauts, \emph{Self-Similar Renormalization, Algebraic Contractibility, and Exact Chebyshev Spectrum of the Bipartite CPT-Stellated Octahedron Complex $\mathcal{K}(\mathcal{S}_{2m})$}, Zenodo (2026), \href{https://doi.org/10.5281/zenodo.25787400}{\texttt{doi:10.5281/zenodo.25787400}}.
