@@ -1,0 +1,19 @@
+{
+  "challenge_module": "ChallengeV3",
+  "solution_module": "Results.AllV3",
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "theorem_names": [
+    "ResultsV3.theorem9_geometry_integrality_and_reflexivity",
+    "ResultsV3.theorem9_ehrhart_reciprocity_and_palindromicity",
+    "ResultsV3.theorem10_Q_centered_and_ehrhart_positivity",
+    "ResultsV3.theorem11_semi_infinite_pencil",
+    "ResultsV3.theorem11_stellated_simplex_real_rooted_and_gamma_pos",
+    "ResultsV3.theorem11_protruding_ray_real_rooted_and_gamma_pos",
+    "ResultsV3.witness_v3_ehrhart_anchors"
+  ],
+  "definition_names": []
+}
