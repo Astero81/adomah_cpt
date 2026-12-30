@@ -1,6 +1,7 @@
 # ADOMAH CPT-Stellated Octahedron Tower — Formal Proof & Verification Suite
 
 [![Verify ADOMAH Formal Proofs](https://github.com/Astero81/adomah_cpt/actions/workflows/verify.yml/badge.svg)](https://github.com/Astero81/adomah_cpt/actions/workflows/verify.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25787400.svg)](https://doi.org/10.5281/zenodo.25787400)
 [![Lean 4](https://img.shields.io/badge/Lean-v4.37.1-blue.svg)](lean4/lean-toolchain)
 [![Independent Kernels](https://img.shields.io/badge/Independent%20Kernels-6%2F6%20PASS-brightgreen.svg)](lean4/SHA256SUMS)
 [![Sorry Count](https://img.shields.io/badge/sorry-0-brightgreen.svg)](lean4/Results/All.lean)
@@ -122,11 +123,13 @@ Open [`model/adomah_cpt_s.html`](model/adomah_cpt_s.html) directly in any modern
 Metadata is provided in [`CITATION.cff`](CITATION.cff) (or use GitHub's **Cite this repository** button).
 
 ```bibtex
-@misc{adomah_cpt_2026,
+@misc{kauts2026adomah,
   author       = {Kauts, Alex},
   title        = {Self-Similar Renormalization, Algebraic Contractibility, and Exact Chebyshev Spectrum of the Bipartite CPT-Stellated Octahedron Complex $\mathcal{K}(\mathcal{S}_{2m})$},
   year         = {2026},
-  howpublished = {\url{https://github.com/Astero81/adomah_cpt}}
+  publisher    = {Zenodo},
+  doi          = {10.5281/zenodo.25787400},
+  url          = {https://doi.org/10.5281/zenodo.25787400}
 }
 ```
 

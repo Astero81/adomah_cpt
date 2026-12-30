@@ -27,7 +27,7 @@ Together with the total number of 2-cells F(n) = 2*n*(n - 1)*(4*n + 1)/3 + 1 and
 Formally verified in Lean 4 (v4.37.1, Mathlib v4.37.1, zero sorry, standard axioms only).
 
 LINKS:
-Alex Kauts, <a href="https://github.com/Astero81/adomah_cpt">ADOMAH CPT-Stellated Octahedron Tower: Formal Proof & Verification Suite (Lean 4)</a>, 2026.
+Alex Kauts, <a href="https://doi.org/10.5281/zenodo.25787400">Self-Similar Renormalization, Algebraic Contractibility, and Exact Chebyshev Spectrum of the Bipartite CPT-Stellated Octahedron Complex K(S_{2m})</a>, Zenodo (2026), doi:10.5281/zenodo.25787400; <a href="https://github.com/Astero81/adomah_cpt">Lean 4 formal verification</a>.
 
 FORMULA:
 a(n) = n*(2*n + 1)*(5*n - 1)/3.
