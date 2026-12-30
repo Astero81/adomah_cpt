@@ -1,0 +1,23 @@
+{
+  "challenge_module": "ChallengeV2",
+  "solution_module": "Results.AllV2",
+  "theorem_names": [
+    "ResultsV2.theorem5_hd_zone_formulas",
+    "ResultsV2.theorem5_hd_renorm_duality",
+    "ResultsV2.theorem5_double_uniqueness_d3_m4",
+    "ResultsV2.theorem5_continuous_simplex_uniqueness",
+    "ResultsV2.theorem6_ray_grid_decomposition",
+    "ResultsV2.theorem6_ray_spectrum_and_pillai",
+    "ResultsV2.theorem6_prime_lifting_iff",
+    "ResultsV2.theorem7_operator_renorm_duality",
+    "ResultsV2.theorem8_full_3D_bipartite_balance",
+    "ResultsV2.theorem8_hodge_L3_spectral_symmetry",
+    "ResultsV2.witness_v2_anchors"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

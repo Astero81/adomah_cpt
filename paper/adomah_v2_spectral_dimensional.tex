@@ -1,0 +1,342 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{hyperref}
+\usepackage[margin=1in]{geometry}
+\usepackage{lmodern}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\cS}{\mathcal{S}}
+\newcommand{\cK}{\mathcal{K}}
+\newcommand{\cD}{\mathcal{D}}
+\newcommand{\cO}{\mathcal{O}}
+
+\title{\textbf{Dimensional Uniqueness, Prime-Number Spectral Lifting, Operator Renormalization, and Hodge Symmetry in the Bipartite CPT-Stellated Octahedron Tower}}
+
+\author{Alex Kauts\thanks{ORCID: \href{https://orcid.org/0009-0001-3498-2271}{\texttt{0009-0001-3498-2271}}. Companion v1.0.0 Zenodo archive: \href{https://doi.org/10.5281/zenodo.25787400}{\texttt{doi:10.5281/zenodo.25787400}}; OEIS \texttt{A404262} (submitted). Repository: \url{https://github.com/Astero81/adomah_cpt} (branch \texttt{v2}).}}
+
+\date{December 30, 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+In our companion paper~\cite{Kauts2026v1}, we proved four structural theorems for the 3D bipartite cubical cell complex $\cK(\cS_{2m})$ generalizing the CPT-symmetric tetrahedral ADOMAH periodic table at $m = 4$: triple equipartition uniquely at $m = 4$, self-similar plaquette renormalization $\cD_{uv}$, integral contractibility, and the exact Chebyshev spectrum of the vertical dipole Hamiltonian $H_z(m)$ with $4\binom{m+1}{3}$ zero modes localized on the protruding Ray zone. Here we establish four deeper structural, number-theoretic, and spectral theorems (Theorems~5--8) extending this theory across spatial dimension, degenerate perturbation theory, cellular cochain operators, and 3D Hodge Laplacians:
+\begin{enumerate}
+  \item \textbf{Double Uniqueness of $(d, m) = (3, 4)$ (Theorem~5):} In the odd-dimensional cubical tower $\cS_{2m}^{(2q+1)} \subset \Z^{2q+1}$ ($d = 2q + 1$, $q \ge 1$), the zone--degree correspondence $\mathrm{Core}/\mathrm{Face}/\mathrm{Ray} \leftrightarrow N_{\mathrm{MA}} \in \{2,1,0\}$, exact counts $|\mathrm{Core}^{(2q+1)}_m| = 2\sum_{j=0}^{m-1}(j(j+1))^q$ and $|\mathrm{Face}^{(2q+1)}_m| = 2(m(m+1))^q$, and $2q$-plaquette renormalization $F_{uv}^{(2q+1)}(m+1) \cong \cS_{2m}^{(2q+1)}$ all survive for every $q, m \ge 1$. Yet Karamata majorization forces $|\mathrm{Core}^{(2q+1)}_m| < |\mathrm{Ray}^{(2q+1)}_m|$ for all $q \ge 2$ and $m \ge 2$, proving that triple equipartition holds \emph{if and only if} $(d, m) = (3, 4)$. Independently, for two centrally inverted continuous regular $d$-simplices $T_+ \cap (-T_+) \subset \R^d$, the coordinate-free volume fraction $v(d) = \operatorname{Vol}(T_+ \cap (-T_+))/\operatorname{Vol}(T_+)$ equals $1/2$ \emph{if and only if} $d = 3$ (with $v(d) < 1/2$ for all $d \ge 4$, proved via Irwin--Hall tent convolution).
+  \item \textbf{Ray Perturbation Spectrum and Prime-Number Pillai Law (Theorem~6):} Turning on intra-layer hopping $H(g) = H_z + g(H_u + H_v)$, the horizontal Ray subgraph decomposes constructively as $G_{\mathrm{horiz}}(\mathrm{Ray}_m) \cong 4\bigsqcup_{a=1}^{m-1}(P_a \mathbin{\square} P_{m-a})$. The first-order degenerate perturbation operator $H_{\mathrm{ray}}(m) = P_{\mathrm{Ray}}(H_u + H_v)P_{\mathrm{Ray}}$ has complete spectrum $\{2\cos(\frac{\pi i}{a+1}) + 2\cos(\frac{\pi j}{m-a+1})\}$ (with multiplicity~$4$), whose exact zero-mode count is the Pillai GCD sum $Z_1(m) = 4\sum_{k=2}^{m}(\gcd(k, m+2) - 1)$. Consequently, all $4\binom{m+1}{3}$ Ray zero modes are lifted at first order $O(g)$ \emph{if and only if} $m + 2$ is prime; at $m = 4$ ($m+2=6$ composite), exactly $16$ quasi-zero modes survive at $O(g)$ (before splitting at $O(g^2)$).
+  \item \textbf{Operator-Level Renormalization Duality (Theorem~7):} Over every commutative ring $R$, the renormalization bijections $\cD_{uv}$ and $\cD_{\mathrm{3D}}$ lift to $R$-linear isomorphisms $\Phi_2 : (F_{uv}(m+1)\to R) \xrightarrow{\sim} C_0(\cK_m; R)$ and $\Phi_3 : C_3(\cK_{m+1}; R) \xrightarrow{\sim} (E_z(m)\to R)$ intertwining the vertical boundary maps: $\Phi_2 \circ \partial_{3,uv}(m+1) = \partial_{1,z}(m) \circ \Phi_3$. Over $\R$, the vertical 3-cell Hodge operator $L_{3,uv}(m+1) = \partial_{3,uv}\partial_{3,uv}^T$ and vertical dipole Laplacian $L_{1,z}(m) = \partial_{1,z}\partial_{1,z}^T$ are permutation-similar Hermitian matrices with identical characteristic polynomial and identical eigenvalue multiset.
+  \item \textbf{Full 3D Bipartite Balance and Top Hodge Laplacian Symmetry (Theorem~8):} The complete 3D 1-skeleton $E_u \cup E_v \cup E_z$ is strictly bipartite under the parity coloring $\chi(U,V,Z) = \lfloor(U+V+Z)/2\rfloor \bmod 2$ with exact sublattice balance $|A_m| = |B_m|$ (via the mirror involution $U \mapsto -U$), yielding exact chiral anticommutation $\Gamma_S H(g) \Gamma_S = -H(g)$ and spectral symmetry $\lambda \leftrightarrow -\lambda$ for every $g \in \R$. For the top 3-cell Hodge Laplacian $\Delta_3(m) = \partial_3^T \partial_3$, we prove the exact identity $\Delta_3(m) = 6I - A_{\mathrm{dualCube}}(m)$, strict bipartiteness of the dual 3-cube graph, $\Gamma_C \Delta_3(m) \Gamma_C = 12I - \Delta_3(m)$, and exact spectral reflection symmetry $\lambda \leftrightarrow 12 - \lambda$ around $\lambda = 6$.
+\end{enumerate}
+All $11$ formal target declarations covering Theorems~5--8 and concrete v2.0 anchor witnesses have been machine-verified in Lean~4 (\texttt{v4.37.1}, Mathlib~\texttt{v4.37.1}) with zero \texttt{sorry}, relying solely on Lean's three standard axioms, and independently accepted by all six proof kernels (\texttt{leanchecker}, \texttt{leanchecker-\allowbreak paranoid}, \texttt{lean4lean}, \texttt{nanoda\_bin}, \texttt{con-leche}, and \texttt{con-ron}).
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} 05C50, 05E45, 52A38, 11A25, 55U10, 81V55.\\
+\textbf{Keywords:} stellated octahedron, dimensional uniqueness, Karamata majorization, Irwin--Hall distribution, Pillai GCD sum, Hodge Laplacian, chiral symmetry, Lean 4 formal verification.
+
+\section{Introduction}
+
+In~\cite{Kauts2026v1}, we introduced the infinite family of 3D bipartite cubical complexes $\cK(\cS_{2m})$ ($m \ge 1$) generated by uniting two centrally inverted regular tetrahedra $T_+$ and $T_- = -T_+$ aligned along a four-fold axis of their circumscribed cube. At $m = 4$, the lattice $\cS_8$ reproduces the CPT-symmetric extension of Tsimmerman's ADOMAH periodic system ($120$ orbitals across $8$ Madelung periods and $4$ blocks $s,p,d,f$), with triple equipartition $|\mathrm{Core}_4| = |\mathrm{Face}_4| = |\mathrm{Ray}_4| = 40$ occurring uniquely at $m = 4$, self-similar plaquette renormalization $\cD_{uv} : F_{uv}(m+1) \xrightarrow{\sim} \cS_{2m}$, integral contractibility $\tilde{H}_*(\cK(\cS_{2m}); R) = 0$, and an exact Chebyshev spectrum for the vertical dipole operator $H_z(m)$ with $4\binom{m+1}{3}$ zero modes localized on $\mathrm{Ray}_m$.
+
+Four fundamental questions remained open after~\cite{Kauts2026v1}:
+\begin{enumerate}
+  \item \emph{Why dimension $d = 3$?} Does triple equipartition occur in higher odd dimensions $d = 2q + 1$, or is $(d, m) = (3, 4)$ doubly unique? And does a coordinate-free continuous counterpart single out $d = 3$ independently of the cubical lattice?
+  \item \emph{What happens to the $4\binom{m+1}{3}$ Ray zero modes under 3D coupling $H(g) = H_z + g(H_u + H_v)$?} Are they protected by sublattice imbalance (Lieb's theorem), or do they split according to a deeper arithmetic law?
+  \item \emph{Does renormalization $\cD_{uv}$ preserve differential operators?} Beyond cell bijections, do $\cD_{uv}$ and $\cD_{\mathrm{3D}}$ intertwine the cellular boundary operators and Hodge Laplacians?
+  \item \emph{What exact symmetries govern the full 3D Hamiltonian $H(g)$ and the top 3-cell Hodge Laplacian $\Delta_3 = \partial_3^T \partial_3$?}
+\end{enumerate}
+
+The present work answers all four questions completely and with full machine-checked rigor. Notably, question~(2) led to an unexpected reversal: contrary to an initial expectation of Lieb sublattice imbalance, the full 3D 1-skeleton has \emph{exact} sublattice balance $|A_m| = |B_m|$ (Theorem~8a), so generic 3D coupling lifts all zero modes at $O(g^2)$; however, at first order $O(g)$ in Kato degenerate perturbation theory, the horizontal Ray subgraph factors into rectangular Cartesian grids whose exact zero-mode multiplicity obeys Pillai's arithmetical GCD sum, vanishing \emph{if and only if} $m + 2$ is prime (Theorem~6).
+
+\section{Theorem 5: Double Uniqueness of \texorpdfstring{$(d, m) = (3, 4)$}{(d, m) = (3, 4)}}
+
+\subsection{The Odd-Dimensional Cubical Tower \texorpdfstring{$\cS_{2m}^{(2q+1)}$}{S\_\{2m\}\^{}(2q+1)}}
+
+\begin{definition}[Higher-Dimensional Bipartite Lattice $\cS_{2m}^{(2q+1)}$]\label{def:hd}
+Let $q \ge 1$, $m \ge 1$, $d = 2q + 1$, and $B = 2m - 1$. Define $\cS_{2m}^{(2q+1)} \subset \Z^q \times \Z^q \times \Z$ as the set of triples $(U, V, Z)$ with $U \in \Z^q$, $V \in \Z^q$, $Z \in \Z$ satisfying:
+\begin{equation}\label{eq:inSHD}
+  \begin{cases}
+    \forall i,\; U_i \text{ odd},\quad \forall j,\; V_j \text{ even},\quad Z \text{ odd},\quad |Z| \le B, \\
+    (\forall i,\; 2|U_i| \le B + Z) \;\land\; (\forall j,\; 2|V_j| \le B - Z) & \text{if } 4 \mid (B - Z), \\
+    (\forall i,\; 2|U_i| \le B - Z) \;\land\; (\forall j,\; 2|V_j| \le B + Z) & \text{if } 4 \nmid (B - Z).
+  \end{cases}
+\end{equation}
+The geometric zones are defined via the $L_\infty$ octahedral norm on each conjugate coordinate block:
+\begin{align*}
+  \mathrm{Core}^{(2q+1)}_m &= \{ x \in \cS_{2m}^{(2q+1)} : \forall i,\; 2|U_i| + |Z| \le B \;\land\; \forall j,\; 2|V_j| + |Z| \le B \}, \\
+  \mathrm{Ray}^{(2q+1)}_m  &= \{ x \in \cS_{2m}^{(2q+1)} : (\exists i,\; 2|U_i| + |Z| \ge B + 4) \;\lor\; (\exists j,\; 2|V_j| + |Z| \ge B + 4) \}, \\
+  \mathrm{Face}^{(2q+1)}_m &= \cS_{2m}^{(2q+1)} \setminus (\mathrm{Core}^{(2q+1)}_m \cup \mathrm{Ray}^{(2q+1)}_m),
+\end{align*}
+with vertical dipole degree $N_{\mathrm{MA}}(U,V,Z) = \mathbf{1}_{(U,V,Z+2) \in \cS_{2m}^{(2q+1)}} + \mathbf{1}_{(U,V,Z-2) \in \cS_{2m}^{(2q+1)}}$. Horizontal $2q$-plaquettes $F_{uv}^{(2q+1)}(m)$ are vertices $(U,V,Z)$ whose $2^{2q}$ shifted corners $(U + 2\varepsilon_U, V + 2\varepsilon_V, Z)$ ($\varepsilon_U, \varepsilon_V \in \{0,1\}^q$) all lie in $\cS_{2m}^{(2q+1)}$, with renormalization map
+\[
+  \cD_{uv}^{(2q+1)}(U, V, Z) = \bigl(-(V_i + 1)_{i=1}^q,\; (U_j + 1)_{j=1}^q,\; Z\bigr).
+\]
+\end{definition}
+
+At $q = 1$ ($d = 3$), Definition~\ref{def:hd} reduces identically to $\cS_{2m}$ from~\cite{Kauts2026v1}. Note that the $L_\infty$ product structure across the $q$ conjugate pairs $(U_i, V_i)$ is the unique odd-dimensional cubical generalization preserving the $2q$-plaquette renormalization symmetry below.
+
+\begin{theorem}[Higher-Dimensional Zone Formulas, Renormalization, and Double Uniqueness]\label{thm:hd}
+For all integers $q \ge 1$ and $m \ge 1$:
+\begin{enumerate}
+  \item \emph{(Pointwise zone--degree correspondence and closed-form counts)} For every $x \in \cS_{2m}^{(2q+1)}$,
+  \begin{align*}
+    x \in \mathrm{Core}^{(2q+1)}_m &\iff N_{\mathrm{MA}}(x) = 2, \\
+    x \in \mathrm{Face}^{(2q+1)}_m &\iff N_{\mathrm{MA}}(x) = 1, \\
+    x \in \mathrm{Ray}^{(2q+1)}_m  &\iff N_{\mathrm{MA}}(x) = 0.
+  \end{align*}
+  Their exact cardinalities are
+  \begin{align*}
+    |\cS_{2m}^{(2q+1)}| &= 2 \sum_{l=0}^{m-1} \bigl(2(m - l)(2l + 1)\bigr)^q, \\
+    |\mathrm{Core}^{(2q+1)}_m| &= 2 \sum_{j=0}^{m-1} \bigl(j(j + 1)\bigr)^q, \qquad
+    |\mathrm{Face}^{(2q+1)}_m| = 2\bigl(m(m + 1)\bigr)^q,
+  \end{align*}
+  with $|\mathrm{Core}^{(2q+1)}_m| + |\mathrm{Face}^{(2q+1)}_m| + |\mathrm{Ray}^{(2q+1)}_m| = |\cS_{2m}^{(2q+1)}|$.
+  \item \emph{(Universal $2q$-plaquette renormalization)} The map $\cD_{uv}^{(2q+1)}$ induces a bijection $F_{uv}^{(2q+1)}(m+1) \xrightarrow{\sim} \cS_{2m}^{(2q+1)}$, hence $|F_{uv}^{(2q+1)}(m+1)| = |\cS_{2m}^{(2q+1)}|$.
+  \item \emph{(Karamata obstruction and double uniqueness of $(d,m) = (3,4)$)} For every $q \ge 2$ and $m \ge 2$, strict inequality holds:
+  \[
+    |\mathrm{Core}^{(2q+1)}_m| < |\mathrm{Ray}^{(2q+1)}_m|.
+  \]
+  Consequently, triple equipartition $|\mathrm{Core}^{(2q+1)}_m| = |\mathrm{Face}^{(2q+1)}_m| = |\mathrm{Ray}^{(2q+1)}_m|$ holds \emph{if and only if} $q = 1$ ($d = 3$) and $m = 4$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof idea]
+Part~(1) follows from exact layer-by-layer product decompositions and a telescoping identity on vertical neighbor counts. Part~(2) lifts the 3D parity-inverting rotation componentwise to all $q$ conjugate pairs. For Part~(3), observe that $2(m-l)(2l+1) = m(m+1) - (m-2l)(m-2l-1) = m(m+1) - j(j+1)$ under the bijection $j = m - 1 - 2l$ ($2l < m$) and $j = 2l - m$ ($2l \ge m$) onto $\{0,\dots,m-1\}$, and define two length-$2m$ non-increasing sequences with identical sum $m(m+1)(2m+1)/3$:
+\[
+  a_k = \begin{cases} m(m+1) - k(k+1) & (0 \le k < m), \\ 0 & (m \le k < 2m), \end{cases}
+  \qquad
+  b_k = \bigl(m - \lfloor(k+1)/2\rfloor\bigr)\bigl(m + 1 - \lfloor(k+1)/2\rfloor\bigr)
+\]
+for $0 \le k < 2m$ (at $m = 4$: $a = (20,18,14,8,0,0,0,0)$ vs.\ $b = (20,12,12,6,6,2,2,0)$, both summing to $60$, where $b$ contains $m(m+1)$ once and each $j(j+1)$ for $1 \le j \le m-1$ twice). In $d = 3$ ($q = 1$), equal sums yield $|\mathrm{Core}| = |\mathrm{Ray}|$ for every $m$. For $q \ge 2$, we prove exact majorization $\sum_{r=0}^{s} a_r \ge \sum_{r=0}^{s} b_r$ (strict at $s = 1$ for every $m \ge 2$, established via an explicit nonnegative cubic factorization of the partial-sum difference) and apply discrete Karamata's inequality to the strictly convex map $x \mapsto x^q$ ($q \ge 2$), giving $|\mathrm{Ray}| - |\mathrm{Core}| = 2\bigl(\sum_{k=0}^{2m-1} a_k^q - \sum_{k=0}^{2m-1} b_k^q\bigr) > 0$. At $q = 2, m = 4$ ($d = 5$), for instance, $(|\mathrm{Core}|, |\mathrm{Face}|, |\mathrm{Ray}|) = (368, 800, 800)$.
+\end{proof}
+
+\subsection{Coordinate-Free Continuous Regular \texorpdfstring{$d$}{d}-Simplex Uniqueness}
+
+To show that $d = 3$ is distinguished independently of any cubical lattice discretization, consider a regular $d$-simplex $T_+ \subset \R^d$ centered at the origin and its central inversion $T_- = -T_+$. In barycentric coordinates $w = (w_0, \dots, w_d) \in \Delta_d = \{w \ge 0 : \sum_{i=0}^d w_i = 1\}$, the central intersection is the polytope $T_+ \cap T_- = \{w \in \Delta_d : \forall i,\; w_i \le \frac{2}{d+1}\}$. By inclusion--exclusion over violated facet constraints, its exact normalized volume fraction is
+\begin{equation}\label{eq:v_d}
+  v(d) \;=\; \frac{\operatorname{Vol}(T_+ \cap (-T_+))}{\operatorname{Vol}(T_+)}
+  \;=\; \sum_{k=0}^{d+1} (-1)^k \binom{d+1}{k} \max\!\left(0,\, 1 - \frac{2k}{d+1}\right)^d.
+\end{equation}
+
+\begin{theorem}[Continuous Regular $d$-Simplex Uniqueness of $d = 3$]\label{thm:simplex}
+The continuous central-intersection volume fraction $v(d) \in \Q$ satisfies:
+\begin{enumerate}
+  \item $v(1) = 1$, $v(2) = \frac{2}{3}$, $v(3) = \frac{1}{2}$, $v(4) = \frac{46}{125}$, $v(5) = \frac{22}{81}$.
+  \item For all $d \ge 4$, strictly $v(d) < \frac{1}{2}$.
+  \item For all $d \ge 1$, $v(d) = \frac{1}{2} \iff d = 3$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof idea]
+Recognizing the alternating sum~\eqref{eq:v_d} as $v(d) = \left(\frac{2}{d+1}\right)^d d!\, f_{d+1}\!\left(\frac{d+1}{2}\right)$, where $f_n(t) = \frac{1}{(n-1)!}\sum_{k=0}^{n}(-1)^k \binom{n}{k}\max(0, t-k)^{n-1}$ is the Irwin--Hall probability density of the sum of $n$ independent $\mathrm{Uniform}[0,1]$ variables, we prove inductively via the fundamental theorem of calculus on $f_{n+1}(t) = \int_{t-1}^{t} f_n(u)\,du$ that $0 \le f_n(t) \le 1$ for all $n \ge 2$ and all $t \in \R$. Hence $v(d) \le \left(\frac{2}{d+1}\right)^d d!$ for every $d \ge 1$. A direct induction shows $\left(\frac{2}{d+1}\right)^d d! < \frac{1}{2}$ for all $d \ge 5$, while $d = 4$ gives $v(4) = 46/125 < 1/2$.
+\end{proof}
+
+\begin{remark}[Discrete--Continuous Bridge]
+At $d = 3$, the continuous octahedral core fills \emph{exactly half} of each tetrahedron ($v(3) = 1/2$, matching the asymptotic bulk ratio $|\mathrm{Core}_m|/|\cS_{2m}| \to 1/2$ as $m \to \infty$); in all higher dimensions $d \ge 4$, the protruding tips dominate more than half the volume, echoing the discrete Karamata obstruction $|\mathrm{Core}| < |\mathrm{Ray}|$.
+\end{remark}
+
+\section{Theorem 6: Horizontal Ray Grids and the Prime-Number Pillai Law}
+
+Consider the full 3D tight-binding Hamiltonian $H(g) = H_z + g(H_u + H_v)$ on $\cS_{2m}$ with weak intra-layer hopping $|g| \ll 1$. In~\cite{Kauts2026v1}, we proved that $\ker H_z(m)$ is spanned precisely by the $4\binom{m+1}{3}$ Ray vertices $\mathrm{Ray}_m$. By Kato's first-order degenerate perturbation theory, the $O(g)$ splitting of the zero-energy band is governed by the projected Hermitian operator
+\[
+  H_{\mathrm{ray}}(m) \;=\; P_{\mathrm{Ray}}\bigl(H_u(m) + H_v(m)\bigr)P_{\mathrm{Ray}},
+\]
+which is the adjacency matrix of the induced horizontal subgraph $G_{\mathrm{horiz}}(\mathrm{Ray}_m)$ on $\mathrm{Ray}_m$.
+
+\begin{theorem}[Ray Grid Decomposition, Exact Spectrum, Pillai Law, and Prime Lifting]\label{thm:ray}
+For every integer $m \ge 1$:
+\begin{enumerate}
+  \item \emph{(Exact Cartesian-grid factorization)} There is a constructive graph isomorphism
+  \[
+    G_{\mathrm{horiz}}(\mathrm{Ray}_m) \;\cong\; 4 \bigsqcup_{a=1}^{m-1} \bigl(P_a \mathbin{\square} P_{m-a}\bigr),
+  \]
+  where the $4$ identical copies correspond to the two matter/antimatter branches and the two signs of the overflowing coordinate, and $P_a \mathbin{\square} P_b$ denotes the Cartesian product of path graphs on $a$ and $b$ vertices.
+  \item \emph{(Complete spectrum and Pillai GCD-sum zero count)} The Hermitian operator $H_{\mathrm{ray}}(m)$ has complete eigenvalue multiset
+  \[
+    \operatorname{Spec}\bigl(H_{\mathrm{ray}}(m)\bigr)
+    \;=\; \biguplus_{a=1}^{m-1} \biguplus_{i=1}^{a} \biguplus_{j=1}^{m-a}
+      \left\{ 2\cos\!\left(\frac{\pi i}{a+1}\right) + 2\cos\!\left(\frac{\pi j}{m-a+1}\right) \right\}^{4},
+  \]
+  and its exact zero-eigenvalue multiplicity is four times Pillai's restricted GCD sum:
+  \begin{equation}\label{eq:pillai}
+    Z_1(m) \;=\; \operatorname{mult}_0\bigl(H_{\mathrm{ray}}(m)\bigr)
+    \;=\; 4 \sum_{k=2}^{m} \bigl(\gcd(k, m + 2) - 1\bigr).
+  \end{equation}
+  \item \emph{(Prime-number lifting criterion)} All $4\binom{m+1}{3}$ Ray zero modes are lifted at first order $O(g)$ \emph{if and only if} $m + 2$ is prime:
+  \[
+    Z_1(m) = 0 \;\iff\; m + 2 \text{ is prime}.
+  \]
+  At the physical ADOMAH order $m = 4$ ($m + 2 = 6 = 2 \cdot 3$), out of $40$ unperturbed zero modes, $24$ split at $O(g)$ while exactly $Z_1(4) = 16$ quasi-zero modes survive at first order $O(g)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof idea]
+For each layer $Z$ on the matter branch ($4 \mid (B-Z)$), if $Z = B - 4l > 0$ ($l = 0, \dots, \lfloor (m-2)/2 \rfloor$), the Ray condition $2|U| + Z \ge B + 4$ isolates two disconnected rectangles ($U > 0$ and $U < 0$) of dimensions $(2l+1) \times (m - 1 - 2l)$, corresponding to odd $a = 2l + 1$; similarly, layers $Z < 0$ isolate pairs of rectangles ($V > 0$ and $V < 0$) of dimensions $(2k+2) \times (m - 2 - 2k)$ for even $a = 2k + 2$. CPT inversion doubles the multiplicity to $4$. Kronecker-product diagonalization of $A(P_a \mathbin{\square} P_b) = A(P_a) \otimes I_b + I_a \otimes A(P_b)$ via the orthogonal eigenbases of $A(P_a)$ and $A(P_b)$ yields the complete spectrum. Because $\cos$ is strictly decreasing on $[0, \pi]$, $2\cos(\frac{\pi i}{a+1}) + 2\cos(\frac{\pi j}{b+1}) = 0 \iff i(b+1) + j(a+1) = (a+1)(b+1)$, which has exactly $\gcd(a+1, b+1) - 1$ integer solutions in $[1,a] \times [1,b]$. Setting $k = a + 1$ and noting $\gcd(k, m + 2 - k) = \gcd(k, m + 2)$ produces~\eqref{eq:pillai}, which vanishes iff every $k \in \{2,\dots,m\}$ is coprime to $m + 2$, i.e., iff $m + 2$ is prime.
+\end{proof}
+
+\begin{remark}[Order of Lifting: $O(g)$ vs.\ $O(g^2)$]
+Theorem~\ref{thm:ray}(3) characterizes the exact \emph{first-order} $O(g)$ kernel of the degenerate perturbation operator $H_{\mathrm{ray}}(m)$. Numerical diagonalization of the full Hamiltonian $H(g) = H_z + g(H_u + H_v)$ at $g = 10^{-3}$ confirms that for $m = 2, 3, 4, 5$, the number of eigenvalues remaining $O(g^2)$ matches $Z_1(m) = (4, 0, 16, 0)$ exactly, while all $16$ surviving modes at $m = 4$ acquire nonzero $O(g^2)$ splitting via virtual transitions through the Face/Core bands (consistent with the exact sublattice balance $|A_m| = |B_m|$ in Theorem~\ref{thm:hodge}).
+\end{remark}
+
+\begin{table}[ht]
+\centering
+\caption{First-order Ray zero-mode survival $Z_1(m) = 4\sum_{k=2}^{m}(\gcd(k, m+2)-1)$ vs.\ primality of $m + 2$.}
+\label{tab:pillai}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}ccccccccc@{}}
+\toprule
+$m$ & $1$ & $2$ & $3$ & $\mathbf{4}$ & $5$ & $6$ & $7$ & $8$ \\
+\midrule
+$m + 2$ & $3$ (pr.) & $4$ (cmp.) & $5$ (pr.) & $\mathbf{6}$ \textbf{(cmp.)} & $7$ (pr.) & $8$ (cmp.) & $9$ (cmp.) & $10$ (cmp.) \\
+$|\mathrm{Ray}_m|$ & $0$ & $4$ & $16$ & $\mathbf{40}$ & $80$ & $140$ & $224$ & $336$ \\
+$Z_1(m)$ & $0$ & $4$ & $0$ & $\mathbf{16}$ & $0$ & $20$ & $16$ & $32$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Theorem 7: Operator-Level Renormalization Duality}
+
+In~\cite{Kauts2026v1}, we established two cell-level renormalization bijections: $\cD_{uv} : F_{uv}(m+1) \xrightarrow{\sim} \cS_{2m}$ and $\cD_{\mathrm{3D}} : C_{m+1} \xrightarrow{\sim} E_z(m)$. We now show that these bijections lift to an exact chain-map intertwining of the vertical cellular boundary operators and exact isospectrality of the corresponding vertical Hodge Laplacians.
+
+Let $\partial_{3,uv}(m; R) : C_3(\cK_m; R) \to (F_{uv}(m) \to R)$ denote the horizontal-plaquette component of $\partial_3$, and let $\partial_{1,z}(m; R) : (E_z(m) \to R) \to C_0(\cK_m; R)$ denote the restriction of $\partial_1$ to vertical dipole edges. Over $\R$, let
+\[
+  L_{3,uv}(m) = \partial_{3,uv}(m)\,\partial_{3,uv}(m)^T \quad\text{on } F_{uv}(m),
+  \qquad
+  L_{1,z}(m) = \partial_{1,z}(m)\,\partial_{1,z}(m)^T \quad\text{on } \cS_{2m}.
+\]
+
+\begin{theorem}[Operator-Level Renormalization Duality and Isospectrality]\label{thm:opdual}
+For every integer $m \ge 1$:
+\begin{enumerate}
+  \item \emph{(Universal ring-level intertwining)} For every commutative ring $R$, the renormalization bijections $\cD_{uv}$ and $\cD_{\mathrm{3D}}$ induce $R$-linear isomorphisms
+  \[
+    \Phi_2 : \bigl(F_{uv}(m+1) \to R\bigr) \xrightarrow{\;\sim\;} C_0(\cK_m; R), \qquad
+    \Phi_3 : C_3(\cK_{m+1}; R) \xrightarrow{\;\sim\;} \bigl(E_z(m) \to R\bigr)
+  \]
+  making the diagram commute strictly:
+  \[
+    \Phi_2 \circ \partial_{3,uv}(m + 1; R) \;=\; \partial_{1,z}(m; R) \circ \Phi_3.
+  \]
+  \item \emph{(Exact Hodge--dipole isospectrality over $\R$)} Both $L_{3,uv}(m+1)$ and $L_{1,z}(m)$ are real symmetric (Hermitian) matrices linked by permutation similarity $P_{\cD_{uv}} L_{3,uv}(m+1) P_{\cD_{uv}}^T = L_{1,z}(m)$. Hence they share identical characteristic polynomial and identical eigenvalue multiset:
+  \[
+    \det\!\bigl(X I - L_{3,uv}(m + 1)\bigr) = \det\!\bigl(X I - L_{1,z}(m)\bigr), \qquad
+    \operatorname{Spec}\bigl(L_{3,uv}(m + 1)\bigr) = \operatorname{Spec}\bigl(L_{1,z}(m)\bigr).
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}
+Because $L_{1,z}(m)$ is the graph Laplacian of the vertical dipole forest $G_z(\cS_{2m}) \cong 4\binom{m+1}{3}P_1 \sqcup \bigsqcup_{r=1}^m 2(m+1-r)P_{2r}$, Theorem~\ref{thm:opdual} implies that the entire vertical 3-cell Hodge spectrum of order $m + 1$ ($120 \times 120$ at $m = 4$) is an \emph{exact} copy of the 1D dipole Laplacian spectrum at order $m$—establishing a true discrete spectral renormalization group step between consecutive complex orders.
+\end{remark}
+
+\section{Theorem 8: Full 3D Bipartite Balance and Top Hodge Laplacian \texorpdfstring{$\Delta_3$}{Delta\_3} Symmetry}
+
+Define the canonical 2-coloring $\chi : \Z^3 \to \{\mathrm{true}, \mathrm{false}\}$ and associated chiral sign $\sigma(x) \in \{+1, -1\}$ by
+\[
+  \chi(U, V, Z) = \Bigl(\bigl\lfloor (U + V + Z) / 2 \bigr\rfloor \bmod 2 = 0\Bigr), \qquad
+  \sigma(x) = \begin{cases} +1 & \text{if } \chi(x) = \mathrm{true}, \\ -1 & \text{if } \chi(x) = \mathrm{false}. \end{cases}
+\]
+Because $U$ and $Z$ are odd and $V$ is even on $\cS_{2m}$, the sum $U + V + Z$ is always even, and every axis-aligned lattice step $\pm 2$ along $U$, $V$, or $Z$ shifts $(U+V+Z)/2$ by $\pm 1$, flipping $\chi$. Let $\Gamma_S = \operatorname{diag}(\sigma(x))_{x \in \cS_{2m}}$ and $\Gamma_C = \operatorname{diag}(\sigma(c))_{c \in C_m}$. Let $\Delta_3(m) = \partial_3(m)^T \partial_3(m)$ be the top 3-cell Hodge Laplacian on $C_m$, and let $A_{\mathrm{dualCube}}(m)$ be the adjacency matrix of the dual 3-cube graph (two 3-cubes are adjacent iff they share a 2-face, i.e., differ by $\pm 2$ along one axis).
+
+\begin{theorem}[Full 3D Bipartite Balance, Chiral Symmetry, and Hodge $\Delta_3$ Reflection]\label{thm:hodge}
+For every integer $m \ge 1$:
+\begin{enumerate}
+  \item \emph{(Full 3D bipartiteness, exact balance, and chiral symmetry of $H(g)$)} Every edge in $E_u(m) \cup E_v(m) \cup E_z(m)$ joins vertices of opposite $\chi$-color. The mirror involution $(U, V, Z) \mapsto (-U, V, Z)$ preserves $\cS_{2m}$ and flips $\chi$, proving exact sublattice balance
+  \[
+    \bigl|\{x \in \cS_{2m} : \chi(x) = \mathrm{true}\}\bigr|
+    \;=\;
+    \bigl|\{x \in \cS_{2m} : \chi(x) = \mathrm{false}\}\bigr|.
+  \]
+  Consequently, for every coupling $g \in \R$, the full 3D Hamiltonian $H(g) = H_z + g(H_u + H_v)$ is Hermitian, anticommutes with $\Gamma_S$, and has exact chiral spectral symmetry:
+  \[
+    \Gamma_S H(g) \Gamma_S = -H(g), \qquad
+    \operatorname{Spec}(H(g)) = -\operatorname{Spec}(H(g)).
+  \]
+  \item \emph{(Top 3-cell Hodge identity and spectral reflection $\lambda \leftrightarrow 12 - \lambda$)} The top Hodge Laplacian satisfies the exact matrix identity
+  \[
+    \Delta_3(m) \;=\; 6 I \;-\; A_{\mathrm{dualCube}}(m).
+  \]
+  Every dual 3-cube edge flips $\chi$, so $\Delta_3(m)$ is Hermitian and satisfies
+  \[
+    \Gamma_C \Delta_3(m) \Gamma_C = 12 I - \Delta_3(m), \qquad
+    \operatorname{Spec}(\Delta_3(m)) = 12 - \operatorname{Spec}(\Delta_3(m)).
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof idea]
+For Part~(1), since $U$ is odd, flipping $U \mapsto -U$ changes $U$ by $-2U \equiv 2 \pmod 4$, hence shifts $(U+V+Z)/2$ by $-U \equiv 1 \pmod 2$, flipping $\chi$ while preserving all absolute-value bounds in the $q=1$ case of~\eqref{eq:inSHD}. For Part~(2), every 3-cube $c \in C_m$ has all $6$ boundary 2-faces in $F_m$ with signs $\pm 1$, giving diagonal entry $6$, while two distinct 3-cubes share at most one 2-face, always with opposite induced orientations $(+1)(-1) = -1$, proving $\Delta_3 = 6I - A_{\mathrm{dualCube}}$. Both spectral reflection identities follow from a unified Hermitian lemma: if $\Gamma^2 = I$ and $\Gamma M \Gamma = c I - M$, then $\det(XI - M) = \det(XI - (cI - M)) = \prod_i (X - (c - \lambda_i))$, matching roots as multisets.
+\end{proof}
+
+\section{Formal Verification in Lean~4 (Six-Kernel Audit)}
+
+All $11$ target declarations covering Theorems~5--8 and concrete v2.0 anti-definition-drift anchor witnesses ($|\mathrm{Face}^{(5)}_4| = 800$, $|\mathrm{Core}^{(5)}_4| = 368$, $|\mathrm{Ray}^{(5)}_4| = 800$, $Z_1(3) = 0$, $Z_1(4) = 16$, $Z_1(5) = 0$, $|F_{uv}(5)| = 120$, $|C_5| = 60$) have been formally verified in Lean~4 (\texttt{v4.37.1}, Mathlib~\texttt{v4.37.1}) on isolated branch~\texttt{v2}, leaving the frozen v1.0.0 specification (\texttt{StellatedTower/\allowbreak Defs.lean}, \texttt{Challenge.lean}, \texttt{Results/\allowbreak All.lean}) completely untouched.
+
+\begin{itemize}
+  \item \textbf{Modular zero-trust architecture:} The v2.0 extension adds $3{,}842$ lines of Lean~4 across $9$ new files ($8{,}945$ total lines across $24$ Lean files), placing all constructive definitions in theorem-free \texttt{StellatedTower/\allowbreak DefsV2.lean} ($287$ lines) and all $11$ target statements in \texttt{ChallengeV2.lean} ($150$ lines), compiled under \texttt{autoImplicit = false} and \texttt{relaxedAutoImplicit = false}.
+  \item \textbf{Zero stubs and strict axiom hygiene:} Static hygiene across all $20$ proof modules confirms $0$ \texttt{sorry}, $0$ custom \texttt{axiom}, $0$ \texttt{native\_\allowbreak decide}, and $0$ \texttt{implemented\_\allowbreak by}. Furthermore, \texttt{AxiomsCheckV2.lean} verifies that every declaration depends strictly on the standard triple $\{\texttt{propext},\allowbreak\ \texttt{Quot.sound},\allowbreak\ \texttt{Classical.choice}\}$.
+  \item \textbf{Specification transparency:} In \texttt{DefsV2.lean}, \texttt{simplexCoreVolFrac} encodes the alternating inclusion--exclusion formula~\eqref{eq:v_d} directly (the Irwin--Hall density bound $f_n \le 1$ is proved in Lean via the fundamental theorem of calculus on \texttt{MeasureTheory.\allowbreak volume}, while its equivalence to the Euclidean $d$-simplex volume ratio is cross-checked by Monte Carlo sampling in \texttt{scripts/\allowbreak verify\_v2\_theorems.py}). In \texttt{OperatorDuality.lean}, the intertwining isomorphisms $\Phi_2, \Phi_3$ are constructed explicitly from \texttt{renormEquivUV} and \texttt{renormEquiv3D}, and the incidence matrices \texttt{d3Matrix}, \texttt{d3\_uvMatrix}, and \texttt{d1\_zMatrix} match \texttt{d3} and \texttt{d1} entrywise.
+  \item \textbf{Six independent proof kernels:} Pure NDJSON streams generated via \texttt{leanexport} (\texttt{challenge\_v2.ndjson}: $193.62$~MB; \texttt{solution\_v2.ndjson}: $313.86$~MB) passed all six independent kernels with exit code~$0$: \texttt{leanchecker}, \texttt{leanchecker-\allowbreak paranoid}, \texttt{lean4lean} ($44{,}029$ declarations), \texttt{nanoda\_bin} ($45{,}978$ declarations, strict axiom whitelist with hard-error enforcement, $0$ typechecker errors), plus \texttt{con-leche} (Rocq-verified) and \texttt{con-ron} (Rust) run with \texttt{--verified --compare} ($33{,}580$ challenge declarations, $44{,}032$ solution declarations, all $11$ theorem holes justified).
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\caption{Mapping between v2.0 mathematical theorems and formally verified Lean~4 declarations in \texttt{ChallengeV2.lean} / \texttt{Results/AllV2.lean}.}
+\label{tab:leanv2}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Paper Result & Lean~4 Declaration (\texttt{ResultsV2.*}) & Proof Module (\texttt{StellatedTower/}) \\
+\midrule
+Theorem~\ref{thm:hd}(1) & \texttt{theorem5\_hd\_zone\_formulas} & \texttt{HigherDim.lean} \\
+Theorem~\ref{thm:hd}(2) & \texttt{theorem5\_hd\_renorm\_duality} & \texttt{HigherDim.lean} \\
+Theorem~\ref{thm:hd}(3) & \texttt{theorem5\_double\_uniqueness\_d3\_m4} & \texttt{HigherDim.lean} \\
+Theorem~\ref{thm:simplex} & \texttt{theorem5\_continuous\_simplex\_uniqueness} & \texttt{HigherDim.lean} \\
+Theorem~\ref{thm:ray}(1) & \texttt{theorem6\_ray\_grid\_decomposition} & \texttt{RayPerturbation.lean} \\
+Theorem~\ref{thm:ray}(2) & \texttt{theorem6\_ray\_spectrum\_and\_pillai} & \texttt{RayPerturbation.lean} \\
+Theorem~\ref{thm:ray}(3) & \texttt{theorem6\_prime\_lifting\_iff} & \texttt{RayPerturbation.lean} \\
+Theorem~\ref{thm:opdual} & \texttt{theorem7\_operator\_renorm\_duality} & \texttt{OperatorDuality.lean} \\
+Theorem~\ref{thm:hodge}(1) & \texttt{theorem8\_full\_3D\_bipartite\_balance} & \texttt{HodgeLaplacian.lean} \\
+Theorem~\ref{thm:hodge}(2) & \texttt{theorem8\_hodge\_L3\_spectral\_symmetry} & \texttt{HodgeLaplacian.lean} \\
+v2.0 concrete anchors & \texttt{witness\_v2\_anchors} & \texttt{WitnessV2.lean} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{9}
+\bibitem{Kauts2026v1} A.~Kauts, \emph{Self-Similar Renormalization, Algebraic Contractibility, and Exact Chebyshev Spectrum of the Bipartite CPT-Stellated Octahedron Complex $\cK(\cS_{2m})$}, Zenodo (2026), \href{https://doi.org/10.5281/zenodo.25787400}{\texttt{doi:10.5281/\allowbreak zenodo.25787400}}.
+\bibitem{Tsimmerman2006} V.~Tsimmerman, \emph{ADOMAH Periodic Table of the Elements}, online geometric specification (2006--2014), \url{https://perfectperiodictable.com/}.
+\bibitem{Pillai1933} S.~S.~Pillai, \emph{On an arithmetic function}, J.\ Annamalai Univ.\ \textbf{2}, 243--248 (1933).
+\bibitem{Karamata1932} J.~Karamata, \emph{Sur une in\'egalit\'e relative aux fonctions convexes}, Publ.\ Math.\ Univ.\ Belgrade \textbf{1}, 145--148 (1932).
+\bibitem{Kato1995} T.~Kato, \emph{Perturbation Theory for Linear Operators}, 2nd ed., Springer, Berlin (1995).
+\bibitem{Irwin1927} J.~O.~Irwin, \emph{On the frequency distribution of the means of samples from a population having any law of frequency with finite moments}, Biometrika \textbf{19}, 225--239 (1927).
+\bibitem{Sutherland2026} A.~V.~Sutherland, \emph{Verification files for \texttt{constantterm/gln}}, MIT (2026), \url{https://math.mit.edu/~drew/gln/}.
+\end{thebibliography}
+
+\end{document}

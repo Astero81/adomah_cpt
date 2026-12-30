@@ -1,14 +1,14 @@
-name: Verify ADOMAH Formal Proofs (bwrap + 6 Kernels)
+name: Verify ADOMAH v2.0 Formal Proofs (bwrap + 6 Kernels)
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [ main, master, v2 ]
   pull_request:
   workflow_dispatch:
 
 jobs:
   python-verification:
-    name: Independent Python Verification (m=1..12)
+    name: Independent Python Verification (v1.0 & v2.0)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -17,11 +17,13 @@ jobs:
           python-version: '3.12'
       - name: Install numpy
         run: pip install numpy
-      - name: Run independent theorem verifier
+      - name: Run v1.0 theorem verifier
         run: python scripts/verify_all_theorems.py
+      - name: Run v2.0 theorem verifier (Theorems 5-8)
+        run: python scripts/verify_v2_theorems.py
 
-  lean4-paranoid-audit:
-    name: Lean 4 Multi-Kernel Comparator (bwrap sandbox)
+  lean4-paranoid-audit-v2:
+    name: Lean 4 v2.0 Multi-Kernel Comparator (bwrap sandbox)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -33,5 +35,5 @@ jobs:
         run: |
           curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.37.1
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-      - name: Run full sandboxed verification pipeline
-        run: bash scripts/verify_lean.sh
+      - name: Run full sandboxed v2.0 verification pipeline
+        run: bash scripts/verify_lean_v2.sh

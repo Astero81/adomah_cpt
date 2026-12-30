@@ -26,3 +26,13 @@ roots = ["Results.All"]
 
 [[lean_lib]]
 name = "AxiomsCheck"
+
+[[lean_lib]]
+name = "ChallengeV2"
+
+[[lean_lib]]
+name = "ResultsV2"
+roots = ["Results.AllV2"]
+
+[[lean_lib]]
+name = "AxiomsCheckV2"
