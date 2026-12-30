@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use this formal proof suite, mathematical results, or interactive 3D visualizer, please cite it as below."
+title: "Self-Similar Renormalization, Algebraic Contractibility, and Exact Chebyshev Spectrum of the Bipartite CPT-Stellated Octahedron Complex K(S_{2m})"
+type: software
+authors:
+  - alias: "Astero81"
+repository-code: "https://github.com/Astero81/adomah_cpt"
+url: "https://github.com/Astero81/adomah_cpt"
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-30"
+keywords:
+  - "ADOMAH periodic table"
+  - "stellated octahedron"
+  - "cubical cell complex"
+  - "discrete renormalization"
+  - "algebraic contractibility"
+  - "Chebyshev polynomials"
+  - "Lean 4"
+  - "formal verification"
+abstract: >-
+  Complete, machine-verified Lean 4 (v4.37.1) formalization and zero-trust
+  six-kernel verification suite for the bipartite 3D cubical cell complex
+  K(S_{2m}) of the CPT-stellated octahedron tower generalizing Tsimmerman's
+  ADOMAH periodic table at m = 4, together with an independent Python verifier,
+  OEIS drafts for E(m) and F(m), arXiv LaTeX/PDF preprint, and an interactive
+  3D WebGL visualizer (RU/EN).

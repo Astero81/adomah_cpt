@@ -1,0 +1,37 @@
+name: Verify ADOMAH Formal Proofs (bwrap + 6 Kernels)
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  python-verification:
+    name: Independent Python Verification (m=1..12)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install numpy
+        run: pip install numpy
+      - name: Run independent theorem verifier
+        run: python scripts/verify_all_theorems.py
+
+  lean4-paranoid-audit:
+    name: Lean 4 Multi-Kernel Comparator (bwrap sandbox)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install bubblewrap and enable unprivileged userns
+        run: |
+          sudo apt-get update && sudo apt-get install -y bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+      - name: Install elan and Lean v4.37.1
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.37.1
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Run full sandboxed verification pipeline
+        run: bash scripts/verify_lean.sh

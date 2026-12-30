@@ -1,0 +1,2327 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Квантовый тетраэдр ADOMAH — Точная геометрия Циммермана и CPT-башня S₈</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    :root {
+      --bg-0: #080c14;
+      --panel: rgba(10, 15, 28, 0.84);
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #f1f5f9;
+      --dim: #94a3b8;
+      --matter: #a855f7;
+      --anti: #22d3ee;
+      --gold: #fde047;
+      --core: #f59e0b;
+      --face: #10b981;
+      --face-in: #34d399;
+      --face-out: #047857;
+      --ray: #f43f5e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 42%, #131c33 0%, #080c14 74%);
+      color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+
+    #canvas-wrap {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+      touch-action: none;
+    }
+    #canvas-wrap canvas { display: block; width: 100%; height: 100%; }
+
+    /* Top Bar */
+    .top-bar {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .glass {
+      pointer-events: auto;
+      background: var(--panel);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+    }
+
+    .brand {
+      padding: 7px 13px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .brand-orb {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--matter), var(--anti));
+      box-shadow: 0 0 12px rgba(168, 85, 247, 0.85);
+      flex-shrink: 0;
+    }
+
+    .brand-t { font-size: 12.5px; font-weight: 800; letter-spacing: 0.01em; line-height: 1.15; }
+    .brand-s { font-size: 10px; color: var(--dim); }
+
+    .legend-bar {
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 10.5px;
+      color: #e2e8f0;
+      max-width: 48vw;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .leg-item { display: flex; align-items: center; gap: 5px; }
+    .leg-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+    .top-btns { display: flex; gap: 4px; padding: 4px; }
+    .tbtn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tbtn:hover { background: rgba(255, 255, 255, 0.14); border-color: rgba(253, 224, 71, 0.5); }
+    .tbtn.active { background: rgba(168, 85, 247, 0.28); border-color: var(--matter); color: #fff; }
+
+    /* Side Panels */
+    .panel {
+      position: fixed;
+      top: 58px;
+      bottom: 56px;
+      z-index: 20;
+      padding: 11px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      transition: transform 0.22s ease, opacity 0.22s ease;
+    }
+    .panel::-webkit-scrollbar { width: 5px; }
+    .panel::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.28); border-radius: 99px; }
+
+    #left-panel { left: 10px; width: 326px; max-width: calc(100vw - 20px); }
+    #right-panel { right: 10px; width: 318px; max-width: calc(100vw - 20px); }
+    .panel.hide-l { transform: translateX(-115%); opacity: 0; pointer-events: none; }
+    .panel.hide-r { transform: translateX(115%); opacity: 0; pointer-events: none; }
+
+    .sec-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--dim);
+      margin-bottom: 4px;
+    }
+
+    .box {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 11px;
+      padding: 8.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    /* Segmented Toggles */
+    .seg-row { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+    .seg-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      color: #cbd5e1;
+      border-radius: 8px;
+      padding: 5.5px 6px;
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s;
+      text-align: center;
+      line-height: 1.2;
+    }
+    .seg-btn:hover { background: rgba(255, 255, 255, 0.12); }
+    .seg-btn.active {
+      background: rgba(34, 211, 238, 0.2);
+      border-color: var(--anti);
+      color: #fff;
+    }
+    .seg-btn.active.purple {
+      background: rgba(168, 85, 247, 0.26);
+      border-color: var(--matter);
+    }
+
+    /* Mode Selector */
+    .mode-list { display: flex; flex-direction: column; gap: 3.5px; }
+    .mode-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(15, 23, 42, 0.76);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      color: #cbd5e1;
+      border-radius: 8.5px;
+      padding: 6px 9px;
+      font-size: 10.8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s;
+      text-align: left;
+    }
+    .mode-btn:hover { background: rgba(30, 41, 59, 0.92); border-color: rgba(148, 163, 184, 0.35); }
+    .mode-btn.active {
+      background: linear-gradient(90deg, rgba(168, 85, 247, 0.32), rgba(34, 211, 238, 0.22));
+      border-color: rgba(253, 224, 71, 0.7);
+      color: #fff;
+    }
+    .mtag { font-family: 'JetBrains Mono', monospace; font-size: 9.2px; color: var(--dim); }
+    .mode-btn.active .mtag { color: var(--gold); }
+
+    .sub-panel { display: none; }
+    .sub-panel.show { display: flex; flex-direction: column; gap: 7px; }
+
+    /* Zone Controls */
+    .zone-toggles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+    .zbtn {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      color: var(--dim);
+      border-radius: 8px;
+      padding: 5px 3px;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+    }
+    .zbtn.active[data-zone="core"] { background: rgba(245, 158, 11, 0.22); border-color: var(--core); color: #fde68a; }
+    .zbtn.active[data-zone="face"] { background: rgba(16, 185, 129, 0.22); border-color: var(--face); color: #a7f3d0; }
+    .zbtn.active[data-zone="ray"] { background: rgba(244, 63, 94, 0.22); border-color: var(--ray); color: #fecdd3; }
+
+    .zmat { width: 100%; border-collapse: collapse; font-size: 9.5px; text-align: center; }
+    .zmat th, .zmat td { padding: 2.5px 2px; border-bottom: 1px solid rgba(148, 163, 184, 0.12); }
+    .zmat th { color: var(--dim); }
+
+    /* Buttons & Stepper */
+    .stepper { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+    .step-dot {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      color: var(--dim);
+      border-radius: 7px;
+      padding: 4.5px 0;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .step-dot.active { background: rgba(253, 224, 71, 0.22); border-color: var(--gold); color: #fef08a; }
+
+    .evo-nav { display: flex; gap: 4px; }
+    .btn-sm {
+      flex: 1;
+      background: rgba(168, 85, 247, 0.24);
+      border: 1px solid rgba(192, 132, 252, 0.42);
+      color: #fff;
+      border-radius: 8px;
+      padding: 5px 7px;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+    .btn-sm:hover { background: rgba(168, 85, 247, 0.4); }
+    .btn-sm.sec { background: rgba(255, 255, 255, 0.06); border-color: rgba(148, 163, 184, 0.24); }
+    .btn-sm.sec:hover { background: rgba(255, 255, 255, 0.14); }
+
+    .info-title { font-size: 11.2px; font-weight: 700; color: #fef08a; line-height: 1.25; }
+    .info-desc { font-size: 10.2px; color: #cbd5e1; line-height: 1.42; }
+    .info-formula {
+      font-size: 9.8px;
+      color: #67e8f9;
+      background: rgba(4, 7, 18, 0.65);
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      border-radius: 7px;
+      padding: 5px 7px;
+      line-height: 1.42;
+    }
+
+    /* Sliders & Checkboxes */
+    .sl-row { display: flex; flex-direction: column; gap: 3px; }
+    .sl-head { display: flex; justify-content: space-between; font-size: 10.5px; color: #cbd5e1; }
+    input[type="range"] { width: 100%; accent-color: var(--matter); cursor: pointer; height: 4px; }
+
+    .chk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 6px; }
+    .chk {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10.2px;
+      color: #cbd5e1;
+      cursor: pointer;
+      user-select: none;
+    }
+    .chk input { accent-color: var(--face); width: 13px; height: 13px; cursor: pointer; }
+
+    /* Right Inspector */
+    .cpt-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .ecard { border-radius: 11px; padding: 8px 9px; border: 1px solid; display: flex; flex-direction: column; gap: 1px; }
+    .ecard.m { background: linear-gradient(155deg, rgba(147, 51, 234, 0.26), rgba(15, 23, 42, 0.85)); border-color: rgba(192, 132, 252, 0.48); }
+    .ecard.a { background: linear-gradient(155deg, rgba(6, 182, 212, 0.26), rgba(15, 23, 42, 0.85)); border-color: rgba(34, 211, 238, 0.48); }
+    .ez { font-size: 9.5px; font-weight: 700; opacity: 0.88; }
+    .esym { font-size: 24px; font-weight: 800; line-height: 1.08; }
+    .esym.bar { text-decoration: overline; text-decoration-thickness: 2px; }
+    .ename { font-size: 11px; font-weight: 600; color: #f8fafc; }
+    .eshell { font-size: 9.5px; color: var(--dim); }
+
+    .zbadge {
+      border-radius: 9px;
+      padding: 6px 8px;
+      font-size: 10.2px;
+      font-weight: 700;
+      text-align: center;
+      border: 1px solid;
+    }
+
+    .kv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    .kv {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 8px;
+      padding: 5px 7px;
+    }
+    .kv-k { font-size: 8.8px; color: var(--dim); text-transform: uppercase; letter-spacing: 0.03em; }
+    .kv-v { font-size: 10.4px; font-weight: 700; color: #f8fafc; margin-top: 1px; }
+
+    .cpt-inv {
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 9px;
+      padding: 7px 8px;
+      font-size: 9.6px;
+      line-height: 1.44;
+      color: #a7f3d0;
+    }
+
+    /* Bottom Level Strip */
+    .bottom-bar {
+      position: fixed;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 25;
+      padding: 5px 8px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      max-width: calc(100vw - 20px);
+      overflow-x: auto;
+    }
+    .lvl-btn {
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      color: #e2e8f0;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 10.2px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s;
+    }
+    .lvl-btn.m { border-bottom: 2px solid var(--matter); }
+    .lvl-btn.a { border-bottom: 2px solid var(--anti); }
+    .lvl-btn:hover { background: rgba(30, 41, 59, 0.95); }
+    .lvl-btn.active { background: rgba(253, 224, 71, 0.22); border-color: var(--gold); color: #fef08a; }
+    .bsep { width: 1px; height: 20px; background: rgba(148, 163, 184, 0.22); margin: 0 2px; flex-shrink: 0; }
+
+    #hover-tip {
+      position: fixed;
+      z-index: 50;
+      pointer-events: none;
+      display: none;
+      background: rgba(4, 7, 18, 0.94);
+      border: 1px solid rgba(253, 224, 71, 0.6);
+      border-radius: 9px;
+      padding: 5px 9px;
+      font-size: 10.5px;
+      color: #f8fafc;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+      white-space: nowrap;
+    }
+
+    #err-box {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 100;
+      display: none;
+      max-width: 440px;
+      width: 90%;
+      background: #1b1426;
+      border: 1px solid #f43f5e;
+      border-radius: 14px;
+      padding: 16px;
+      color: #fecdd3;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 1040px) {
+      .legend-bar { display: none; }
+      #left-panel, #right-panel { width: 290px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas-wrap"></div>
+  <div id="hover-tip"></div>
+  <div id="err-box"></div>
+
+  <!-- Top Header -->
+  <div class="top-bar">
+    <div class="glass brand">
+      <div class="brand-orb"></div>
+      <div>
+        <div class="brand-t" data-i18n="brandTitle">Квантовый тетраэдр ADOMAH</div>
+        <div class="brand-s" data-i18n="brandSub">Точная геометрия Циммермана (2008) и CPT-башня S₈</div>
+      </div>
+    </div>
+
+    <div class="glass legend-bar mono" id="legend-bar">
+      <span class="leg-item"><span class="leg-dot" style="background:var(--core)"></span><span data-i18n="legCore">Ядро 40 (N=2)</span></span>
+      <span class="leg-item"><span class="leg-dot" style="background:var(--face)"></span><span data-i18n="legFace">Грани 40 (N=1)</span></span>
+      <span class="leg-item"><span class="leg-dot" style="background:var(--ray)"></span><span data-i18n="legRay">Лучи 40 (N=0)</span></span>
+      <span class="leg-item" style="color:var(--gold)" data-i18n="legCell">Клетка 1×0.5 по оси v</span>
+    </div>
+
+    <div class="glass top-btns">
+      <button class="tbtn" id="btn-lang" title="Switch language / Сменить язык">EN</button>
+      <button class="tbtn active" id="btn-l" data-i18n="btnControls">Панель</button>
+      <button class="tbtn active" id="btn-r" data-i18n="btnInspector">Инспектор</button>
+    </div>
+  </div>
+
+  <!-- Left Control Panel -->
+  <aside class="glass panel" id="left-panel">
+    <!-- Tsimmerman Layout & Orientation Toggles -->
+    <div class="box">
+      <div class="sec-title" style="margin-bottom:0;"><span data-i18n="secGeom">Геометрия и раскладка (Циммерман 2008)</span></div>
+      <div class="seg-row" id="layout-toggle">
+        <button class="seg-btn active purple" data-layout="adomah" data-i18n-html="layAdomah">ADOMAH оригинал<br><span style="opacity:.75;font-weight:500;">(подряд по Z)</span></button>
+        <button class="seg-btn purple" data-layout="hund" data-i18n-html="layHund">Орбитали Хунда<br><span style="opacity:.75;font-weight:500;">(спины ±1/2)</span></button>
+      </div>
+      <div class="seg-row" id="orient-toggle">
+        <button class="seg-btn active" data-orient="vertical" data-i18n-html="oriVertical">Звёздчатый октаэдр<br><span style="opacity:.75;font-weight:500;">(s..s вертикально)</span></button>
+        <button class="seg-btn" data-orient="tsimmerman" data-i18n-html="oriTsim">Ракурс Циммермана<br><span style="opacity:.75;font-weight:500;">(f–d–p–s горизонт.)</span></button>
+      </div>
+      <div class="seg-row" id="tetra-toggle">
+        <button class="seg-btn active" data-tetra="pair" data-i18n="tetPair">CPT-пара (2 тетр.)</button>
+        <button class="seg-btn" data-tetra="single" data-i18n="tetSingle">Один ADOMAH (T₊)</button>
+      </div>
+    </div>
+
+    <!-- Analysis Modes -->
+    <div>
+      <div class="sec-title"><span data-i18n="secModes">Режимы анализа</span></div>
+      <div class="mode-list" id="mode-list">
+        <button class="mode-btn active" data-mode="zones">
+          <span data-i18n="modeZones">1. Зоны ядра 40 / 40 / 40</span>
+          <span class="mtag">N_MA=2/1/0</span>
+        </button>
+        <button class="mode-btn" data-mode="evo">
+          <span data-i18n="modeEvo">2. Эволюция материи (6 шагов)</span>
+          <span class="mtag">∇²ρ=p</span>
+        </button>
+        <button class="mode-btn" data-mode="renorm">
+          <span data-i18n="modeRenorm">3. Ренорм-башня D_uv (56 / 28)</span>
+          <span class="mtag">S₈→S₆</span>
+        </button>
+        <button class="mode-btn" data-mode="cpt">
+          <span data-i18n="modeCpt">4. CPT-хорда аннигиляции</span>
+          <span class="mtag">I(u,v,Z)</span>
+        </button>
+        <button class="mode-btn" data-mode="aufbau">
+          <span data-i18n="modeAufbau">5. Ауфбау / Анти-Ауфбау</span>
+          <span class="mtag">Z=1..120</span>
+        </button>
+        <button class="mode-btn" data-mode="madelung">
+          <span data-i18n="modeMadelung">6. Периоды Маделунга (n + l)</span>
+          <span class="mtag">n+l=1..8</span>
+        </button>
+        <button class="mode-btn" data-mode="homologs">
+          <span data-i18n="modeHomologs">7. Гомологи (ось u)</span>
+          <span class="mtag">l,v=const</span>
+        </button>
+        <button class="mode-btn" data-mode="chains">
+          <span data-i18n="modeChains">8. Цепи G_z и спектр Чебышёва</span>
+          <span class="mtag">P₂ᵣ · ±φ</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mode 1: Zones 40/40/40 -->
+    <div class="box sub-panel show" id="sub-zones">
+      <div class="sec-title" style="margin-bottom:0;">
+        <span data-i18n="secZoneFilter">Фильтр зон октаэдра</span>
+        <span class="mono" id="zone-vis-cnt">120 / 120</span>
+      </div>
+      <div class="zone-toggles">
+        <button class="zbtn active" data-zone="core"><span data-i18n="zCore">Ядро</span><span class="mono">40 (N=2)</span></button>
+        <button class="zbtn active" data-zone="face"><span data-i18n="zFace">Грани</span><span class="mono">40 (N=1)</span></button>
+        <button class="zbtn active" data-zone="ray"><span data-i18n="zRay">Лучи</span><span class="mono">40 (N=0)</span></button>
+      </div>
+      <div class="evo-nav">
+        <button class="btn-sm sec zpre" data-pre="all" data-i18n="zAll">Все</button>
+        <button class="btn-sm sec zpre" data-pre="core" data-i18n="zCore">Ядро</button>
+        <button class="btn-sm sec zpre" data-pre="face" data-i18n="zFace">Грани</button>
+        <button class="btn-sm sec zpre" data-pre="ray" data-i18n="zRay">Лучи</button>
+      </div>
+      <label class="chk">
+        <input type="checkbox" id="chk-df-seam" checked />
+        <span data-i18n="chkDfSeam">Шов граней d/f (внутри/снаружи)</span>
+      </label>
+      <div class="info-desc" id="df-seam-note">
+        В оригинале ADOMAH грань чисто режет d/f между элементами: d-ядро (V–Ni, Nb–Pd, Ta–Pt, Db–Ds), f-ядро (Eu, Gd, Am, Cm).
+      </div>
+      <table class="zmat mono">
+        <thead>
+          <tr><th data-i18n="thBlock">Блок</th><th style="color:var(--core)" data-i18n="zCore">Ядро</th><th style="color:var(--face)" data-i18n="zFace">Грани</th><th style="color:var(--ray)" data-i18n="zRay">Лучи</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>s (1²)</td><td>0</td><td>4</td><td>12</td></tr>
+          <tr><td>p (3²)</td><td>12</td><td>12</td><td>12</td></tr>
+          <tr><td>d (4²)</td><td>24</td><td>16 (8+8)</td><td>0</td></tr>
+          <tr><td>f (2²)</td><td>4</td><td>8 (4+4)</td><td>16</td></tr>
+          <tr style="font-weight:700;color:#fff"><td>Σ</td><td>40</td><td>40</td><td>40</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Mode 2: Evolution 6 Steps -->
+    <div class="box sub-panel" id="sub-evo">
+      <div class="sec-title" style="margin-bottom:0;">
+        <span data-i18n="secEvo">Эволюция материи и поле Леонова</span>
+        <span class="mono" id="evo-step-lbl">Шаг 1 / 6</span>
+      </div>
+      <div class="stepper" id="evo-stepper">
+        <button class="step-dot active" data-step="1">1</button>
+        <button class="step-dot" data-step="2">2</button>
+        <button class="step-dot" data-step="3">3</button>
+        <button class="step-dot" data-step="4">4</button>
+        <button class="step-dot" data-step="5">5</button>
+        <button class="step-dot" data-step="6">6</button>
+      </div>
+      <div class="evo-nav">
+        <button class="btn-sm sec" id="evo-prev" data-i18n="btnPrev">← Назад</button>
+        <button class="btn-sm" id="evo-play">▶ Авто</button>
+        <button class="btn-sm sec" id="evo-next" data-i18n="btnNext">Далее →</button>
+      </div>
+      <div class="info-title" id="evo-title"></div>
+      <div class="info-desc" id="evo-desc"></div>
+      <div class="info-formula mono" id="evo-formula"></div>
+    </div>
+
+    <!-- Mode 3: Renormalization Tower D_uv (56 / 28) -->
+    <div class="box sub-panel" id="sub-renorm">
+      <div class="sec-title" style="margin-bottom:0;">
+        <span data-i18n="secRenorm">Теорема о ренорм-башне K(S₈)</span>
+        <span class="mono">m = 4</span>
+      </div>
+      <div class="info-title" data-i18n="renormTitle">Изометрия D_uv(S₈) ≅ (R_90° ∘ C)(S₆)</div>
+      <div class="info-desc" data-i18n="renormDesc">
+        56 светящихся центров горизонтальных плакеток образуют точную копию S₆ (повёрнутую на 90° с инверсией C и обменом n ↔ m_l), а 28 полупрозрачных 3D-кубов — точные диполи S₆.
+      </div>
+      <div class="info-formula mono" data-i18n-html="renormFormula">
+        Уникальность m=4: (m-1):3:(m-1) = 1:1:1<br>
+        V=120 · E=228 · F=137 · C=28<br>
+        χ(K(S₈)) = 1 · Betti = (1, 0, 0, 0)
+      </div>
+      <div class="chk-grid">
+        <label class="chk"><input type="checkbox" id="chk-renorm-56" checked /><span data-i18n="chkRenorm56">56 центров S₆</span></label>
+        <label class="chk"><input type="checkbox" id="chk-renorm-28" checked /><span data-i18n="chkRenorm28">28 кубов 3D</span></label>
+      </div>
+    </div>
+
+    <!-- Mode 8: Vertical Dipole Chains G_z & Chebyshev Spectrum (Theorem 4) -->
+    <div class="box sub-panel" id="sub-chains">
+      <div class="sec-title" style="margin-bottom:0;">
+        <span id="chains-hdr" data-i18n="chainsHdr">Теорема 4: граф G_z и спектр H_z</span>
+        <span class="mono">2m² = 32</span>
+      </div>
+      <div class="info-title" id="chains-title" data-i18n="chainsTitle">40 нулевых мод P₁ + 20 чётных цепей P₂ᵣ</div>
+      <div class="info-desc" id="chains-desc" data-i18n="chainsDesc">
+        Проекция на (u,v) даёт ровно 32 столбца Бора. Все нечётные цепи длины ≥3 запрещены; 6 цепей P₄ рождают точные уровни золотого сечения ±φ, ±φ⁻¹ кратности 6.
+      </div>
+      <div class="zone-toggles" style="grid-template-columns: repeat(5, 1fr);" id="chain-filters">
+        <button class="zbtn active cbtn" data-clen="1" style="border-color:#f43f5e;color:#fecdd3;"><span>P₁</span><span class="mono">40</span></button>
+        <button class="zbtn active cbtn" data-clen="2" style="border-color:#38bdf8;color:#bae6fd;"><span>P₂</span><span class="mono">8</span></button>
+        <button class="zbtn active cbtn" data-clen="4" style="border-color:#facc15;color:#fef08a;"><span>P₄ φ</span><span class="mono">6</span></button>
+        <button class="zbtn active cbtn" data-clen="6" style="border-color:#34d399;color:#a7f3d0;"><span>P₆</span><span class="mono">4</span></button>
+        <button class="zbtn active cbtn" data-clen="8" style="border-color:#c084fc;color:#e9d5ff;"><span>P₈</span><span class="mono">2</span></button>
+      </div>
+      <div class="info-formula mono" id="chains-formula" data-i18n-html="chainsFormula">
+        Spec(H_z) = {0}⁴⁰ ∪ ⋃ U₂ᵣ(E/2)=0<br>
+        P₄: E = ±(1+√5)/2, ±(√5−1)/2 (×6)<br>
+        Lean 4 v4.37.1 · проверено 6 ядрами
+      </div>
+    </div>
+
+    <!-- Mode 5: Aufbau -->
+    <div class="box sub-panel" id="sub-aufbau">
+      <div class="sec-title" style="margin-bottom:0;">
+        <span data-i18n="secAufbau">Заполнение Ауфбау / Анти-Ауфбау</span>
+        <span class="mono" id="val-aufbau">Z ≤ 120</span>
+      </div>
+      <div class="evo-nav">
+        <button class="btn-sm" id="btn-aufbau-play">▶ Старт</button>
+        <input type="range" id="rng-aufbau" min="1" max="120" step="1" value="120" style="flex:2;" />
+      </div>
+    </div>
+
+    <!-- Global Sliders -->
+    <div class="box">
+      <div class="sec-title" style="margin-bottom:0;"><span data-i18n="secScene">Параметры сцены и поля</span></div>
+      <div class="sl-row">
+        <div class="sl-head">
+          <span data-i18n="slSpread">Раздвинуть уровни</span>
+          <span class="mono" id="val-spread">1.00×</span>
+        </div>
+        <input type="range" id="rng-spread" min="1.0" max="2.8" step="0.02" value="1.0" />
+      </div>
+      <div class="sl-row">
+        <div class="sl-head">
+          <span data-i18n="slOpacity">Плотность граней</span>
+          <span class="mono" id="val-opacity">14%</span>
+        </div>
+        <input type="range" id="rng-opacity" min="0" max="0.5" step="0.01" value="0.14" />
+      </div>
+      <div class="sl-row">
+        <div class="sl-head">
+          <span data-i18n="slDeform">CPT-квадруполь (u·Z/R²)</span>
+          <span class="mono" id="val-deform">0%</span>
+        </div>
+        <input type="range" id="rng-deform" min="0" max="1" step="0.01" value="0" />
+      </div>
+      <div class="sl-row">
+        <div class="sl-head">
+          <span data-i18n="slCp">CP-перекос вакуума ε</span>
+          <span class="mono" id="val-cp">0%</span>
+        </div>
+        <input type="range" id="rng-cp" min="0" max="1" step="0.01" value="0" />
+      </div>
+    </div>
+
+    <!-- Layer Visibility -->
+    <div class="box">
+      <div class="sec-title" style="margin-bottom:0;"><span data-i18n="secOverlays">Оверлеи 3D-сцены</span></div>
+      <div class="chk-grid">
+        <label class="chk"><input type="checkbox" id="chk-core" checked /><span data-i18n="chkCore">Ядро и сечения 1²..4²</span></label>
+        <label class="chk"><input type="checkbox" id="chk-dipoles" /><span data-i18n="chkDipoles">60 M–A диполей</span></label>
+        <label class="chk"><input type="checkbox" id="chk-sphere" /><span data-i18n="chkSphere">Сфера R_S (1.84)</span></label>
+        <label class="chk"><input type="checkbox" id="chk-vectors" /><span data-i18n="chkVectors">Векторы D=∇ρ</span></label>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Right Inspector -->
+  <aside class="glass panel" id="right-panel">
+    <div class="sec-title" style="margin-bottom:0;">
+      <span data-i18n="secInspector">Инспектор элемента</span>
+      <span class="mono" id="ins-orb-tag">3d · слот 6/10</span>
+    </div>
+
+    <div class="cpt-cards">
+      <div class="ecard m">
+        <div class="ez mono" id="ins-mz">Z = +26</div>
+        <div class="esym" id="ins-msym">Fe</div>
+        <div class="ename" id="ins-mname">Железо</div>
+        <div class="eshell mono" id="ins-mshell">3d⁶</div>
+      </div>
+      <div class="ecard a">
+        <div class="ez mono" id="ins-az">Z = -26</div>
+        <div class="esym bar" id="ins-asym">Fe</div>
+        <div class="ename" id="ins-aname">Анти-Железо</div>
+        <div class="eshell mono" id="ins-ashell">3d̄⁶</div>
+      </div>
+    </div>
+
+    <div class="zbadge" id="ins-zone-badge">Зона: ЯДРО · N_MA = 2</div>
+
+    <div class="kv-grid mono">
+      <div class="kv">
+        <div class="kv-k" data-i18n="kvQn">Квантовые (n,l,m_l,m_s)</div>
+        <div class="kv-v" id="ins-qn">3, 2, 0, -1/2</div>
+      </div>
+      <div class="kv">
+        <div class="kv-k" data-i18n="kvXyz">ADOMAH (u, v_half, Z)</div>
+        <div class="kv-v" id="ins-xyz">-1.5, +0.25, -0.35</div>
+      </div>
+      <div class="kv">
+        <div class="kv-k" data-i18n="kvPhys1">IE₁ (NIST) / r_cov</div>
+        <div class="kv-v" id="ins-phys1">7.90 эВ · 1.32 Å</div>
+      </div>
+      <div class="kv">
+        <div class="kv-k" data-i18n="kvPhys2">Плотность ρ / N_MA</div>
+        <div class="kv-v" id="ins-phys2">7.87 г/см³ · N=2</div>
+      </div>
+      <div class="kv">
+        <div class="kv-k" data-i18n="kvRho">Поле Леонова Δρ_CPT</div>
+        <div class="kv-v" id="ins-rho">-0.021</div>
+      </div>
+      <div class="kv">
+        <div class="kv-k" data-i18n="kvGrad">Градиент |D_CPT|</div>
+        <div class="kv-v" id="ins-grad">0.190</div>
+      </div>
+    </div>
+
+    <div class="cpt-inv mono" id="ins-cpt">
+      ΣQ = (+26) + (-26) = 0<br>
+      Σu = 0.00 · Σv = 0.00 · ΣZ = 0.00<br>
+      Центр хорды: (0.00, 0.00, 0.00)
+    </div>
+  </aside>
+
+  <!-- Bottom Level Strip -->
+  <div class="glass bottom-bar mono">
+    <button class="lvl-btn m" data-k="1">1: s</button>
+    <button class="lvl-btn a" data-k="2">2: f̄</button>
+    <button class="lvl-btn m" data-k="3">3: p</button>
+    <button class="lvl-btn a" data-k="4">4: d̄</button>
+    <button class="lvl-btn m" data-k="5">5: d</button>
+    <button class="lvl-btn a" data-k="6">6: p̄</button>
+    <button class="lvl-btn m" data-k="7">7: f</button>
+    <button class="lvl-btn a" data-k="8">8: s̄</button>
+    <div class="bsep"></div>
+    <button class="lvl-btn" id="btn-cam-reset" data-i18n="btnReset">Сброс</button>
+    <button class="lvl-btn active" id="btn-autorot" data-i18n="btnAutorot">Автоповорот</button>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      function showErr(msg) {
+        const b = document.getElementById('err-box');
+        if (b) {
+          b.style.display = 'block';
+          const en = document.documentElement.lang === 'en';
+          b.innerHTML = '<strong>' + (en ? 'WebGL / Initialization Error:' : 'Ошибка WebGL / инициализации:') + '</strong><br><br>' + String(msg);
+        }
+      }
+
+      // =======================================================================
+      // 1. ПОЛНАЯ БАЗА 120 ЭЛЕМЕНТОВ [символ, имя, IE1 (эВ), r_cov (Å), ρ (г/см³)]
+      // =======================================================================
+      const BLOCKS = ['s', 'p', 'd', 'f'];
+      const EL_DATA = [
+        ['H','Водород',13.60,0.31,0.00009],['He','Гелий',24.59,0.28,0.00018],
+        ['Li','Литий',5.39,1.28,0.53],['Be','Бериллий',9.32,0.96,1.85],
+        ['B','Бор',8.30,0.84,2.34],['C','Углерод',11.26,0.76,2.27],['N','Азот',14.53,0.71,0.00125],['O','Кислород',13.62,0.66,0.00143],['F','Фтор',17.42,0.57,0.0017],['Ne','Неон',21.56,0.58,0.0009],
+        ['Na','Натрий',5.14,1.66,0.97],['Mg','Магний',7.65,1.41,1.74],
+        ['Al','Алюминий',5.99,1.21,2.70],['Si','Кремний',8.15,1.11,2.33],['P','Фосфор',10.49,1.07,1.82],['S','Сера',10.36,1.05,2.07],['Cl','Хлор',12.97,1.02,0.0032],['Ar','Аргон',15.76,1.06,0.00178],
+        ['K','Калий',4.34,2.03,0.86],['Ca','Кальций',6.11,1.76,1.55],
+        ['Sc','Скандий',6.56,1.70,2.99],['Ti','Титан',6.83,1.60,4.51],['V','Ванадий',6.75,1.53,6.11],['Cr','Хром',6.77,1.39,7.19],['Mn','Марганец',7.43,1.39,7.21],
+        ['Fe','Железо',7.90,1.32,7.87],['Co','Кобальт',7.88,1.26,8.90],['Ni','Никель',7.64,1.24,8.91],['Cu','Медь',7.73,1.32,8.96],['Zn','Цинк',9.39,1.22,7.14],
+        ['Ga','Галлий',6.00,1.22,5.91],['Ge','Германий',7.90,1.20,5.32],['As','Мышьяк',9.79,1.19,5.73],['Se','Селен',9.75,1.20,4.81],['Br','Бром',11.81,1.20,3.12],['Kr','Криптон',14.00,1.16,0.00375],
+        ['Rb','Рубидий',4.18,2.20,1.53],['Sr','Стронций',5.69,1.95,2.64],
+        ['Y','Иттрий',6.22,1.90,4.47],['Zr','Цирконий',6.63,1.75,6.52],['Nb','Ниобий',6.76,1.64,8.57],['Mo','Молибден',7.09,1.54,10.28],['Tc','Технеций',7.28,1.47,11.50],
+        ['Ru','Рутений',7.36,1.46,12.37],['Rh','Родий',7.46,1.42,12.41],['Pd','Палладий',8.34,1.39,12.02],['Ag','Серебро',7.58,1.45,10.49],['Cd','Кадмий',8.99,1.44,8.65],
+        ['In','Индий',5.79,1.42,7.31],['Sn','Олово',7.34,1.39,7.29],['Sb','Сурьма',8.61,1.39,6.69],['Te','Теллур',9.01,1.38,6.24],['I','Иод',10.45,1.39,4.93],['Xe','Ксенон',12.13,1.40,0.0059],
+        ['Cs','Цезий',3.89,2.44,1.93],['Ba','Барий',5.21,2.15,3.51],
+        ['La','Лантан',5.58,2.07,6.15],['Ce','Церий',5.54,2.04,6.77],['Pr','Празеодим',5.47,2.03,6.77],['Nd','Неодим',5.53,2.01,7.01],['Pm','Прометий',5.58,1.99,7.26],['Sm','Самарий',5.64,1.98,7.52],['Eu','Европий',5.67,1.98,5.24],
+        ['Gd','Гадолиний',6.15,1.96,7.90],['Tb','Тербий',5.86,1.94,8.23],['Dy','Диспрозий',5.94,1.92,8.55],['Ho','Гольмий',6.02,1.92,8.80],['Er','Эрбий',6.11,1.89,9.07],['Tm','Тулий',6.18,1.90,9.32],['Yb','Иттербий',6.25,1.87,6.90],
+        ['Lu','Лютеций',5.43,1.87,9.84],['Hf','Гафний',6.83,1.75,13.31],['Ta','Тантал',7.55,1.70,16.65],['W','Вольфрам',7.86,1.62,19.25],['Re','Рений',7.83,1.51,21.02],
+        ['Os','Осмий',8.44,1.44,22.59],['Ir','Иридий',8.97,1.41,22.56],['Pt','Платина',8.96,1.36,21.45],['Au','Золото',9.23,1.36,19.30],['Hg','Ртуть',10.44,1.32,13.53],
+        ['Tl','Таллий',6.11,1.45,11.85],['Pb','Свинец',7.42,1.46,11.34],['Bi','Висмут',7.29,1.48,9.78],['Po','Полоний',8.42,1.40,9.20],['At','Астат',9.32,1.50,7.00],['Rn','Радон',10.75,1.50,0.0097],
+        ['Fr','Франций',4.07,2.60,1.87],['Ra','Радий',5.28,2.21,5.50],
+        ['Ac','Актиний',5.17,2.15,10.07],['Th','Торий',6.31,2.06,11.72],['Pa','Протактиний',5.89,2.00,15.37],['U','Уран',6.19,1.96,19.05],['Np','Нептуний',6.27,1.90,20.45],['Pu','Плутоний',6.03,1.87,19.82],['Am','Америций',5.97,1.80,13.67],
+        ['Cm','Кюрий',5.99,1.69,13.51],['Bk','Берклий',6.20,1.68,14.78],['Cf','Калифорний',6.28,1.68,15.10],['Es','Эйнштейний',6.42,1.65,8.84],['Fm','Фермий',6.50,1.67,9.70],['Md','Менделевий',6.58,1.73,10.30],['No','Нобелий',6.65,1.76,9.90],
+        ['Lr','Лоуренсий',4.96,1.61,15.60],['Rf','Резерфордий',6.01,1.57,23.20],['Db','Дубний',6.80,1.49,29.30],['Sg','Сиборгий',7.80,1.43,35.00],['Bh','Борий',7.70,1.41,37.10],
+        ['Hs','Хассий',7.60,1.34,40.70],['Mt','Мейтнерий',8.30,1.29,37.40],['Ds','Дармштадтий',9.60,1.28,34.80],['Rg','Рентгений',10.60,1.21,28.70],['Cn','Коперниций',11.97,1.22,23.70],
+        ['Nh','Нихоний',7.31,1.36,16.00],['Fl','Флеровий',8.54,1.43,14.00],['Mc','Московий',5.58,1.62,13.50],['Lv','Ливерморий',6.80,1.75,12.90],['Ts','Теннессин',7.70,1.65,7.20],['Og','Оганесон',8.91,1.57,5.00],
+        ['Uue','Унуненний',4.53,2.40,3.00],['Ubn','Унбинилий',5.84,2.00,7.00]
+      ];
+
+      const EVO_STEPS = [
+        {
+          title: 'Шаг 1. Спокойный вакуум (Δρ = 0)',
+          desc: 'Единая нейтральная матрица из двух наложенных тетраэдров. Внутри ядра каждая орбиталь зажата двумя встречными M–A диполями (N_MA = 2), центр (0,0,0) скомпенсирован.',
+          formula: 'Δρ = 0 · 60 M–A диполей (d = 1/√2 ≈ 0.707) · R_S = 1.837'
+        },
+        {
+          title: 'Шаг 2. Искра поляризации и рождение пары',
+          desc: 'Импульс энергии в центре (0,0,0) расщепляет вакуум строго парой вдоль CPT-хорды: активируются 1s (H) и 1s̄ (H̄) с нулевой суммой зарядов и координат.',
+          formula: 'γ → H + H̄ · Q+Q̄ = 0 · u+ū = 0 · v+v̄ = 0 · Z+Z̄ = 0'
+        },
+        {
+          title: 'Шаг 3. Поле Леонова (-L·Δρ = p, D = ∇ρ)',
+          desc: 'Дискретное уравнение Пуассона на графе 120 орбиталей: внутри сферы R_S среда скомпенсирована (Δρ ≈ 0), а градиент деформации D = ∇ρ выталкивается в Лучи.',
+          formula: '-L·Δρ = p · F_CPT(∂O) = 0.000 · |D|_Лучи ≫ |D|_Ядро'
+        },
+        {
+          title: 'Шаг 4. Старт с дальних лучей (N_MA = 0)',
+          desc: 'Первые атомы (H, He, Li..Ne) формируются на неэкранированных внешних лучах с максимальным градиентом поля, запуская встречные потоки Ауфбау.',
+          formula: 'Лучи: N_MA = 0 · ρ_ср = 5.54 г/см³ · Старт Ауфбау'
+        },
+        {
+          title: 'Шаг 5. Провал в ядро (Лучи → Грани → Ядро)',
+          desc: 'Тяжёлые элементы уплотняются к центру: от Лучей через Грани (N_MA = 1) в Ядро (N_MA = 2), где собраны V–Ni, Nb–Pd, Ta–Pt и центральные f-элементы Eu, Gd, Am, Cm.',
+          formula: 'N_MA: 0 → 1 → 2 · Пропорция (m-1):3:(m-1) = 1:1:1 при m=4'
+        },
+        {
+          title: 'Шаг 6. Экваториальный перелом и предел Z=120',
+          desc: 'Ниже экватора (d, f) включается CPT-квадруполь u·Z/R²: оболочки 5d/5f релятивистски сжимаются к центру, а к 8s (Z=120) решётка достигает предела устойчивости.',
+          formula: 'ΔIE₁(%) = -2.58·Δ(pu) - 25.47·Δ(uZ/R²) · R² = 0.843'
+        }
+      ];
+
+      const SUPER = { '0':'\u2070','1':'\u00B9','2':'\u00B2','3':'\u00B3','4':'\u2074','5':'\u2075','6':'\u2076','7':'\u2077','8':'\u2078','9':'\u2079' };
+      function toSup(n) {
+        return String(n).split('').map(function (c) { return SUPER[c] || c; }).join('');
+      }
+
+      // =======================================================================
+      // 2. ПОСТРОЕНИЕ 120 ОРБИТАЛЕЙ, 240 СЛОТОВ ЦИММЕРМАНА, 60 ДИПОЛЕЙ, 56/28 БАШНИ И ПОЛЯ ЛЕОНОВА
+      // =======================================================================
+      function buildModelData() {
+        const subshells = [];
+        let zCursor = 1;
+        for (let sum = 1; sum <= 8; sum++) {
+          for (let l = 3; l >= 0; l--) {
+            const n = sum - l;
+            if (n >= l + 1 && n + l <= 8) {
+              const count = 4 * l + 2;
+              subshells.push({ n: n, l: l, zStart: zCursor, count: count });
+              zCursor += count;
+            }
+          }
+        }
+
+        const orbitals = [];
+        const orbByCoord = new Map();
+        const slots = [];
+
+        function coordKey(p, u2, v2, zInt) {
+          return p + '_' + u2 + '_' + v2 + '_' + zInt;
+        }
+
+        for (let si = 0; si < subshells.length; si++) {
+          const sub = subshells[si];
+          const n = sub.n, l = sub.l, zStart = sub.zStart, count = sub.count;
+          const ps = [1, -1];
+
+          for (let pi = 0; pi < ps.length; pi++) {
+            const p = ps[pi];
+            const u0 = p * (n - 4.5);
+            const zInt = p * (7 - 4 * l);
+            const y0 = zInt / (2 * Math.SQRT2);
+            const k = p === 1 ? (2 * l + 1) : (8 - 2 * l);
+            const h = (9 - Math.abs(zInt)) / 4;
+
+            // Создаём (2l+1) орбитальных квадратов 1x1
+            const subOrbs = [];
+            for (let oi = 0; oi < 2 * l + 1; oi++) {
+              const vOrbM = -l + oi;
+              const v0 = p * vOrbM;
+              let zone = 'face';
+              if (Math.abs(u0) + 0.5 <= h + 1e-6 && Math.abs(v0) + 0.5 <= h + 1e-6) zone = 'core';
+              else if (Math.abs(u0) - 0.5 >= h - 1e-6 || Math.abs(v0) - 0.5 >= h - 1e-6) zone = 'ray';
+
+              const orb = {
+                idx: orbitals.length,
+                p: p, n: n, l: l, oi: oi,
+                u0: u0, v0: v0, zInt: zInt, y0: y0, k: k, h: h,
+                zone: zone, nMA: 0, rho: 0,
+                grad: new THREE.Vector3(0, 0, 0), gradMag: 0
+              };
+              orbitals.push(orb);
+              subOrbs.push(orb);
+              orbByCoord.set(coordKey(p, Math.round(u0 * 2), Math.round(v0 * 2), zInt), orb);
+            }
+
+            // Создаём (4l+2) половинчатых слотов Циммермана (1.0 по u × 0.5 по v)
+            for (let i = 0; i < count; i++) {
+              const oi = Math.floor(i / 2);
+              const orb = subOrbs[oi];
+              const vHalfM = -(2 * l + 1) / 2 + 0.25 + 0.5 * i;
+              const vHalf = p * vHalfM;
+
+              // Шов граней d/f (вдоль v грань октаэдра проходит ровно между слотами!)
+              let seamSide = 'none';
+              if (orb.zone === 'face') {
+                if (l === 2 || l === 3) {
+                  seamSide = Math.abs(vHalf) < h - 1e-6 ? 'inner' : 'outer';
+                } else {
+                  seamSide = 'center';
+                }
+              }
+
+              // Раскладка 1: ADOMAH оригинал (подряд по Z сверху вниз)
+              const zAdomah = zStart + i;
+              const occAdomah = i + 1;
+              const msAdomah = (i < 2 * l + 1) ? 0.5 : -0.5;
+              const mlAdomah = -l + (i % (2 * l + 1));
+
+              // Раскладка 2: Орбитали Хунда (каждый квадрат 1x1 = одна m_l, спины +1/2 и -1/2)
+              const isSecond = (i % 2 === 1);
+              const occHund = isSecond ? ((2 * l + 1) + oi + 1) : (oi + 1);
+              const zHund = zStart + occHund - 1;
+              const msHund = isSecond ? -0.5 : 0.5;
+              const mlHund = -l + oi;
+
+              slots.push({
+                slotId: (p === 1 ? 'M_' : 'A_') + n + '_' + l + '_' + i,
+                p: p, n: n, l: l, i: i, count: count, oi: oi,
+                u0: u0, v0: orb.v0, vHalf: vHalf, zInt: zInt, y0: y0, k: k, h: h,
+                zone: orb.zone, seamSide: seamSide,
+                madelung: n + l, nr: n - l - 1,
+                orb: orb,
+                adomah: { Z: zAdomah, occ: occAdomah, ml: p * mlAdomah, ms: p * msAdomah },
+                hund: { Z: zHund, occ: occHund, ml: p * mlHund, ms: p * msHund },
+                // Текущие активные данные (обновляются при переключении раскладки)
+                Z: zAdomah, charge: p * zAdomah, occ: occAdomah,
+                ml: p * mlAdomah, ms: p * msAdomah,
+                sym: EL_DATA[zAdomah - 1][0],
+                name: p === 1 ? EL_DATA[zAdomah - 1][1] : ('Анти-' + EL_DATA[zAdomah - 1][1]),
+                ie1: EL_DATA[zAdomah - 1][2],
+                rcov: EL_DATA[zAdomah - 1][3],
+                rhoPhys: EL_DATA[zAdomah - 1][4],
+                shellStr: n + BLOCKS[l] + (p === -1 ? '\u0304' : '') + toSup(occAdomah)
+              });
+            }
+          }
+        }
+
+        // 60 вертикальных M-A диполей (d = 1/sqrt(2)) и длины чётных цепей P_{2r} (Теорема 4)
+        const dipoles = [];
+        for (let i = 0; i < orbitals.length; i++) {
+          for (let j = i + 1; j < orbitals.length; j++) {
+            const a = orbitals[i], b = orbitals[j];
+            if (a.p !== b.p && Math.abs(a.u0 - b.u0) < 1e-4 && Math.abs(a.v0 - b.v0) < 1e-4 && Math.abs(a.zInt - b.zInt) === 2) {
+              dipoles.push({ a: a, b: b });
+              a.nMA++; b.nMA++;
+            }
+          }
+        }
+        for (let i = 0; i < orbitals.length; i++) {
+          const o = orbitals[i];
+          if (o.nMA === 0) {
+            o.chainLen = 1;
+          } else {
+            const Uabs = Math.round(Math.abs(o.u0) * 2);
+            const Vabs = Math.round(Math.abs(o.v0) * 2);
+            const M = Math.max(Uabs, Vabs);
+            o.chainLen = 2 * (5 - M);
+          }
+        }
+
+        // Ренорм-башня D_uv: 56 горизонтальных плакеток (= S6) и 28 элементарных 3D-кубов (= диполи S6)
+        const plaquettes56 = [];
+        const cubes28 = [];
+        for (let i = 0; i < orbitals.length; i++) {
+          const o = orbitals[i];
+          const u2 = Math.round(o.u0 * 2);
+          const v2 = Math.round(o.v0 * 2);
+          const oU = orbByCoord.get(coordKey(o.p, u2 + 2, v2, o.zInt));
+          const oV = orbByCoord.get(coordKey(o.p, u2, v2 + 2, o.zInt));
+          const oUV = orbByCoord.get(coordKey(o.p, u2 + 2, v2 + 2, o.zInt));
+          if (oU && oV && oUV) {
+            const cx = o.u0 + 0.5, cz = o.v0 + 0.5, cy = o.y0;
+            plaquettes56.push({ p: -o.p, u: cx, v: cz, y0: cy, zInt: o.zInt });
+
+            // Проверяем верхний слой zInt + 2 (противоположная чётность -p) для 3D-куба
+            const op = -o.p, nz = o.zInt + 2;
+            if (orbByCoord.has(coordKey(op, u2, v2, nz)) &&
+                orbByCoord.has(coordKey(op, u2 + 2, v2, nz)) &&
+                orbByCoord.has(coordKey(op, u2, v2 + 2, nz)) &&
+                orbByCoord.has(coordKey(op, u2 + 2, v2 + 2, nz))) {
+              cubes28.push({ u: cx, v: cz, yMid: (o.zInt + 1) / (2 * Math.SQRT2), zMid: o.zInt + 1 });
+            }
+          }
+        }
+
+        // Решатель дискретного уравнения Пуассона Леонова: -L * Δρ = p
+        const N = orbitals.length;
+        const adj = Array.from({ length: N }, function () { return []; });
+        for (let i = 0; i < N; i++) {
+          for (let j = i + 1; j < N; j++) {
+            const dx = orbitals[j].u0 - orbitals[i].u0;
+            const dy = orbitals[j].y0 - orbitals[i].y0;
+            const dz = orbitals[j].v0 - orbitals[i].v0;
+            const d2 = dx * dx + dy * dy + dz * dz;
+            if (d2 > 1e-6 && d2 <= 1.45 * 1.45) {
+              const w = 1.0 / d2;
+              adj[i].push({ j: j, w: w, dx: dx, dy: dy, dz: dz });
+              adj[j].push({ j: i, w: w, dx: -dx, dy: -dy, dz: -dz });
+            }
+          }
+        }
+
+        const rho = new Float64Array(N);
+        for (let iter = 0; iter < 240; iter++) {
+          for (let i = 0; i < N; i++) {
+            let sw = 0, swr = 0;
+            const nb = adj[i];
+            for (let k = 0; k < nb.length; k++) { sw += nb[k].w; swr += nb[k].w * rho[nb[k].j]; }
+            if (sw > 0) rho[i] = (swr - orbitals[i].p) / sw;
+          }
+          let mean = 0;
+          for (let i = 0; i < N; i++) mean += rho[i];
+          mean /= N;
+          for (let i = 0; i < N; i++) rho[i] -= mean;
+        }
+
+        let maxAbsRho = 0;
+        for (let i = 0; i < N; i++) {
+          orbitals[i].rho = rho[i];
+          if (Math.abs(rho[i]) > maxAbsRho) maxAbsRho = Math.abs(rho[i]);
+        }
+
+        function solve3x3(A, b) {
+          const m = [
+            [A[0][0], A[0][1], A[0][2], b[0]],
+            [A[1][0], A[1][1], A[1][2], b[1]],
+            [A[2][0], A[2][1], A[2][2], b[2]]
+          ];
+          for (let col = 0; col < 3; col++) {
+            let piv = col;
+            for (let r = col + 1; r < 3; r++) if (Math.abs(m[r][col]) > Math.abs(m[piv][col])) piv = r;
+            const t = m[col]; m[col] = m[piv]; m[piv] = t;
+            const div = m[col][col];
+            if (Math.abs(div) < 1e-10) continue;
+            for (let c = col; c < 4; c++) m[col][c] /= div;
+            for (let r = 0; r < 3; r++) {
+              if (r === col) continue;
+              const f = m[r][col];
+              for (let c = col; c < 4; c++) m[r][c] -= f * m[col][c];
+            }
+          }
+          return [m[0][3], m[1][3], m[2][3]];
+        }
+
+        let maxGrad = 0;
+        for (let i = 0; i < N; i++) {
+          const A = [[1e-5, 0, 0], [0, 1e-5, 0], [0, 0, 1e-5]];
+          const b = [0, 0, 0];
+          const nb = adj[i];
+          for (let k = 0; k < nb.length; k++) {
+            const e = nb[k], dr = rho[e.j] - rho[i], w = e.w;
+            A[0][0] += w * e.dx * e.dx; A[0][1] += w * e.dx * e.dy; A[0][2] += w * e.dx * e.dz;
+            A[1][0] += w * e.dy * e.dx; A[1][1] += w * e.dy * e.dy; A[1][2] += w * e.dy * e.dz;
+            A[2][0] += w * e.dz * e.dx; A[2][1] += w * e.dz * e.dy; A[2][2] += w * e.dz * e.dz;
+            b[0] += w * e.dx * dr; b[1] += w * e.dy * dr; b[2] += w * e.dz * dr;
+          }
+          const g = solve3x3(A, b);
+          orbitals[i].grad.set(g[0], g[1], g[2]);
+          orbitals[i].gradMag = orbitals[i].grad.length();
+          if (orbitals[i].gradMag > maxGrad) maxGrad = orbitals[i].gradMag;
+        }
+
+        return {
+          slots: slots, orbitals: orbitals, dipoles: dipoles,
+          plaquettes56: plaquettes56, cubes28: cubes28,
+          maxAbsRho: maxAbsRho, maxGrad: maxGrad
+        };
+      }
+
+      // =======================================================================
+      // 3. КЭШИРУЕМЫЕ ТЕКСТУРЫ ПОЛОСОК ЦИММЕРМАНА (1.0 по u × 0.5 по v)
+      // =======================================================================
+      const texCache = new Map();
+      function getStripTexture(Z, p, n, l, ms) {
+        const key = Z + '_' + p + '_' + (ms > 0 ? 'u' : 'd');
+        if (texCache.has(key)) return texCache.get(key);
+
+        const c = document.createElement('canvas');
+        c.width = 256;
+        c.height = 128;
+        const ctx = c.getContext('2d');
+
+        const g = ctx.createLinearGradient(0, 0, 256, 0);
+        g.addColorStop(0, '#f8fafc');
+        g.addColorStop(1, '#cbd5e1');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 256, 128);
+
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.36)';
+        ctx.lineWidth = 6;
+        ctx.strokeRect(3, 3, 250, 122);
+
+        // Левая плашка с номером Z
+        ctx.fillStyle = p === 1 ? 'rgba(88, 28, 135, 0.90)' : 'rgba(14, 116, 144, 0.90)';
+        ctx.fillRect(6, 6, 76, 116);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 26px JetBrains Mono, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText((p === 1 ? '+' : '-') + Z, 44, 46);
+
+        ctx.fillStyle = 'rgba(255,255,255,0.82)';
+        ctx.font = 'bold 20px JetBrains Mono, monospace';
+        ctx.fillText(n + BLOCKS[l], 44, 88);
+
+        // Символ элемента справа
+        const sym = EL_DATA[Z - 1][0];
+        ctx.fillStyle = '#090d1a';
+        ctx.font = '800 ' + (sym.length >= 3 ? 46 : 58) + 'px Inter, sans-serif';
+        ctx.fillText(sym, 166, 66);
+
+        if (p === -1) {
+          ctx.strokeStyle = '#090d1a';
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.moveTo(126, 26);
+          ctx.lineTo(206, 26);
+          ctx.stroke();
+        }
+
+        const tex = new THREE.CanvasTexture(c);
+        tex.anisotropy = 4;
+        tex.needsUpdate = true;
+        texCache.set(key, tex);
+        return tex;
+      }
+
+      function rhoToHex(val, maxAbs) {
+        const t = Math.max(-1, Math.min(1, val / (maxAbs || 1)));
+        const c = new THREE.Color();
+        if (t < 0) c.setRGB(0.25 + 0.72 * (1 + t), 0.48 + 0.49 * (1 + t), 0.98);
+        else c.setRGB(0.98, 0.97 - 0.68 * t, 0.97 - 0.68 * t);
+        return c.getHex();
+      }
+
+      function computeDeformOffset(uBase, vBase, zInt, p, deform) {
+        if (deform <= 1e-5) return { dx: 0, dy: 0, dz: 0 };
+        const yBase = zInt / (2 * Math.SQRT2);
+        const R2 = Math.max(0.6, uBase * uBase + vBase * vBase + yBase * yBase);
+        const pu = p * uBase;
+        const pz = p * zInt;
+        if (pz > 0) {
+          return { dx: p * Math.max(0, pu + 0.5) * 0.22 * deform, dy: p * 0.08 * Math.max(0, pu) * deform, dz: 0 };
+        }
+        const quad = (uBase * yBase) / R2;
+        const pull = Math.max(0, pu + 0.5) * 0.30 + Math.abs(quad) * 0.25;
+        return { dx: -p * pull * deform, dy: p * 0.24 * (1.0 / Math.sqrt(R2)) * deform, dz: -vBase * 0.08 * deform };
+      }
+
+      // =======================================================================
+      // 4. ИНИЦИАЛИЗАЦИЯ THREE.JS
+      // =======================================================================
+      window.addEventListener('DOMContentLoaded', function () {
+        try {
+          if (typeof THREE === 'undefined') {
+            showErr('Three.js (r128) не загрузился. Проверьте подключение к интернету.');
+            return;
+          }
+
+          const wrap = document.getElementById('canvas-wrap');
+          const data = buildModelData();
+          const slots = data.slots;
+          const orbitals = data.orbitals;
+          const dipoles = data.dipoles;
+
+          const matterByZ = new Map();
+          const antiByZ = new Map();
+
+          function applyLayoutAssignment(mode) {
+            matterByZ.clear();
+            antiByZ.clear();
+            for (let i = 0; i < slots.length; i++) {
+              const s = slots[i];
+              const cfg = (mode === 'hund') ? s.hund : s.adomah;
+              s.Z = cfg.Z;
+              s.charge = s.p * cfg.Z;
+              s.occ = cfg.occ;
+              s.ml = cfg.ml;
+              s.ms = cfg.ms;
+              const info = EL_DATA[cfg.Z - 1];
+              s.sym = info[0];
+              s.name = s.p === 1 ? info[1] : ('Анти-' + info[1]);
+              s.ie1 = info[2];
+              s.rcov = info[3];
+              s.rhoPhys = info[4];
+              s.shellStr = s.n + BLOCKS[s.l] + (s.p === -1 ? '\u0304' : '') + toSup(cfg.occ);
+              if (s.p === 1) matterByZ.set(s.Z, s);
+              else antiByZ.set(s.Z, s);
+            }
+          }
+          applyLayoutAssignment('adomah');
+
+          const scene = new THREE.Scene();
+          const camera = new THREE.PerspectiveCamera(42, wrap.clientWidth / wrap.clientHeight, 0.1, 200);
+          const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+          wrap.appendChild(renderer.domElement);
+
+          scene.add(new THREE.AmbientLight(0xffffff, 0.82));
+          const dl1 = new THREE.DirectionalLight(0xe9d5ff, 0.68);
+          dl1.position.set(12, 18, 14);
+          scene.add(dl1);
+          const dl2 = new THREE.DirectionalLight(0xa5f3fc, 0.55);
+          dl2.position.set(-14, -12, -10);
+          scene.add(dl2);
+
+          // Главная 3D-группа для плавного поворота в ракурс Циммермана 2008
+          const mainGroup = new THREE.Group();
+          scene.add(mainGroup);
+
+          const quatVertical = new THREE.Quaternion();
+          const matTsim = new THREE.Matrix4().makeBasis(
+            new THREE.Vector3(0, 0, -1), // old +x (n) -> -Z
+            new THREE.Vector3(1, 0, 0),  // old +y (f->d->p->s) -> +X (слева направо)
+            new THREE.Vector3(0, -1, 0)  // old +z (v) -> -Y (сверху вниз)
+          );
+          const quatTsimmerman = new THREE.Quaternion().setFromRotationMatrix(matTsim);
+
+          // Вакуумный центр (0,0,0)
+          const vacCore = new THREE.Mesh(new THREE.SphereGeometry(0.13, 20, 20), new THREE.MeshBasicMaterial({ color: 0xfde047 }));
+          const vacHalo = new THREE.Mesh(new THREE.SphereGeometry(0.30, 20, 20), new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.25, depthWrite: false }));
+          mainGroup.add(vacCore, vacHalo);
+
+          // Два правильных тетраэдра (ребро E = 9)
+          const H_TOP = 9 / (2 * Math.SQRT2);
+          function makeTetra(verts, fCol, eCol) {
+            const g = new THREE.Group();
+            const idx = [0,1,2, 0,3,1, 0,2,3, 1,3,2];
+            const pos = [];
+            for (let i = 0; i < idx.length; i++) pos.push(verts[idx[i]][0], verts[idx[i]][1], verts[idx[i]][2]);
+            const geo = new THREE.BufferGeometry();
+            geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+            geo.computeVertexNormals();
+            const fMat = new THREE.MeshPhongMaterial({ color: fCol, transparent: true, opacity: 0.14, side: THREE.DoubleSide, depthWrite: false });
+            g.add(new THREE.Mesh(geo, fMat));
+            g.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: eCol, transparent: true, opacity: 0.68 })));
+            return { group: g, fMat: fMat };
+          }
+
+          const purpleTetra = makeTetra([[-4.5, H_TOP, 0], [4.5, H_TOP, 0], [0, -H_TOP, -4.5], [0, -H_TOP, 4.5]], 0x9333ea, 0xc084fc);
+          const cyanTetra = makeTetra([[0, H_TOP, -4.5], [0, H_TOP, 4.5], [-4.5, -H_TOP, 0], [4.5, -H_TOP, 0]], 0x06b6d4, 0x22d3ee);
+          mainGroup.add(purpleTetra.group, cyanTetra.group);
+
+          // Октаэдрическое ядро O = T+ ∩ T- и 8 изумрудных квадратных сечений
+          const coreGroup = new THREE.Group();
+          const oTop = [0, H_TOP, 0], oBot = [0, -H_TOP, 0];
+          const oC = [[-2.25, 0, -2.25], [2.25, 0, -2.25], [2.25, 0, 2.25], [-2.25, 0, 2.25]];
+          const oEdges = [oTop,oC[0], oTop,oC[1], oTop,oC[2], oTop,oC[3], oBot,oC[0], oBot,oC[1], oBot,oC[2], oBot,oC[3], oC[0],oC[1], oC[1],oC[2], oC[2],oC[3], oC[3],oC[0]];
+          const oPos = [];
+          for (let i = 0; i < oEdges.length; i++) oPos.push(oEdges[i][0], oEdges[i][1], oEdges[i][2]);
+          const oGeo = new THREE.BufferGeometry();
+          oGeo.setAttribute('position', new THREE.Float32BufferAttribute(oPos, 3));
+          coreGroup.add(new THREE.LineSegments(oGeo, new THREE.LineBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.48 })));
+          mainGroup.add(coreGroup);
+
+          const sectionLoops = [];
+          const zInts = [7, 5, 3, 1, -1, -3, -5, -7];
+          for (let i = 0; i < zInts.length; i++) {
+            const zi = zInts[i], h = (9 - Math.abs(zi)) / 4;
+            const pts = [
+              new THREE.Vector3(-h, 0, -h), new THREE.Vector3(h, 0, -h),
+              new THREE.Vector3(h, 0, h), new THREE.Vector3(-h, 0, h),
+              new THREE.Vector3(-h, 0, -h)
+            ];
+            const lp = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.88 }));
+            lp.userData = { zInt: zi, k: i + 1 };
+            mainGroup.add(lp);
+            sectionLoops.push(lp);
+          }
+
+          // Сфера Леонова R_S = 9 / (2 * sqrt(6))
+          const R_S = 9 / (2 * Math.sqrt(6));
+          const sphereGroup = new THREE.Group();
+          sphereGroup.visible = false;
+          const sGeo = new THREE.SphereGeometry(R_S, 28, 20);
+          sphereGroup.add(new THREE.Mesh(sGeo, new THREE.MeshPhongMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.08, side: THREE.DoubleSide, depthWrite: false })));
+          sphereGroup.add(new THREE.Mesh(sGeo, new THREE.MeshBasicMaterial({ color: 0xfde047, wireframe: true, transparent: true, opacity: 0.22 })));
+          mainGroup.add(sphereGroup);
+
+          // 60 вертикальных M-A диполей
+          const dipoleGroup = new THREE.Group();
+          dipoleGroup.visible = false;
+          const dipGeo = new THREE.CylinderGeometry(0.025, 0.025, 1, 8);
+          const dipMeshes = [];
+          for (let i = 0; i < dipoles.length; i++) {
+            const dm = new THREE.Mesh(dipGeo, new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.65 }));
+            dm.userData = dipoles[i];
+            dipoleGroup.add(dm);
+            dipMeshes.push(dm);
+          }
+          mainGroup.add(dipoleGroup);
+
+          // Векторы градиента D = ∇ρ
+          const vecGroup = new THREE.Group();
+          vecGroup.visible = false;
+          const shaftGeo = new THREE.CylinderGeometry(0.018, 0.018, 1, 6);
+          shaftGeo.translate(0, 0.5, 0);
+          const headGeo = new THREE.ConeGeometry(0.052, 0.15, 8);
+          headGeo.translate(0, 0.075, 0);
+          const vecItems = [];
+          for (let i = 0; i < orbitals.length; i++) {
+            const o = orbitals[i];
+            const g = new THREE.Group();
+            const mat = new THREE.MeshBasicMaterial({ color: o.p === 1 ? 0xe879f9 : 0x22d3ee, transparent: true, opacity: 0.85 });
+            const shaft = new THREE.Mesh(shaftGeo, mat);
+            const head = new THREE.Mesh(headGeo, mat);
+            g.add(shaft, head);
+            vecGroup.add(g);
+            vecItems.push({ group: g, shaft: shaft, head: head, orb: o });
+          }
+          mainGroup.add(vecGroup);
+
+          // Ренорм-башня D_uv: 56 плакеток (= S6) и 28 кубов 3D
+          const renormGroup56 = new THREE.Group();
+          const renormGroup28 = new THREE.Group();
+          renormGroup56.visible = false;
+          renormGroup28.visible = false;
+
+          const p56Geo = new THREE.SphereGeometry(0.14, 14, 14);
+          const p56Meshes = [];
+          for (let i = 0; i < data.plaquettes56.length; i++) {
+            const p56 = data.plaquettes56[i];
+            const m = new THREE.Mesh(p56Geo, new THREE.MeshBasicMaterial({ color: p56.p === 1 ? 0xe879f9 : 0x22d3ee }));
+            m.userData = p56;
+            renormGroup56.add(m);
+            p56Meshes.push(m);
+          }
+
+          const c28Geo = new THREE.BoxGeometry(0.96, 1 / Math.SQRT2, 0.96);
+          const c28EdgesGeo = new THREE.EdgesGeometry(c28Geo);
+          const c28Meshes = [];
+          for (let i = 0; i < data.cubes28.length; i++) {
+            const c28 = data.cubes28[i];
+            const g = new THREE.Group();
+            g.add(new THREE.Mesh(c28Geo, new THREE.MeshPhongMaterial({ color: 0xfde047, transparent: true, opacity: 0.16, depthWrite: false })));
+            g.add(new THREE.LineSegments(c28EdgesGeo, new THREE.LineBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.72 })));
+            g.userData = c28;
+            renormGroup28.add(g);
+            c28Meshes.push(g);
+          }
+          mainGroup.add(renormGroup56, renormGroup28);
+
+          // 120 рамок 1x1 вокруг каждой пары полуклеток
+          const orbFrameGeo = new THREE.BufferGeometry().setFromPoints([
+            new THREE.Vector3(-0.48, 0, -0.48), new THREE.Vector3(0.48, 0, -0.48),
+            new THREE.Vector3(0.48, 0, 0.48), new THREE.Vector3(-0.48, 0, 0.48),
+            new THREE.Vector3(-0.48, 0, -0.48)
+          ]);
+          const orbFrames = [];
+          for (let i = 0; i < orbitals.length; i++) {
+            const o = orbitals[i];
+            const fl = new THREE.Line(orbFrameGeo, new THREE.LineBasicMaterial({ color: o.p === 1 ? 0xc084fc : 0x22d3ee, transparent: true, opacity: 0.30 }));
+            fl.userData = o;
+            mainGroup.add(fl);
+            orbFrames.push(fl);
+          }
+
+          // 240 половинчатых полосок Циммермана (0.90 по u × 0.14 толщина × 0.43 по v)
+          const stripGeo = new THREE.BoxGeometry(0.90, 0.14, 0.43);
+          const stripMeshes = [];
+          for (let i = 0; i < slots.length; i++) {
+            const s = slots[i];
+            const tex = getStripTexture(s.Z, s.p, s.n, s.l, s.ms);
+            const tMat = new THREE.MeshBasicMaterial({ map: tex, color: 0xffffff, transparent: true, opacity: 0.95 });
+            const bMat = new THREE.MeshBasicMaterial({ map: tex, color: 0xffffff, transparent: true, opacity: 0.95 });
+            const sMat = new THREE.MeshLambertMaterial({ color: s.p === 1 ? 0x7e22ce : 0x0e7490, transparent: true, opacity: 0.95 });
+            const mesh = new THREE.Mesh(stripGeo, [sMat, sMat, tMat, bMat, sMat, sMat]);
+            mesh.userData = { s: s, tMat: tMat, bMat: bMat, sMat: sMat };
+            mainGroup.add(mesh);
+            stripMeshes.push(mesh);
+          }
+
+          // Динамические линии и импульсы CPT-хорды
+          const dynGroup = new THREE.Group();
+          mainGroup.add(dynGroup);
+          const pMatSphere = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 16), new THREE.MeshBasicMaterial({ color: 0xe879f9 }));
+          const pAntSphere = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 16), new THREE.MeshBasicMaterial({ color: 0x22d3ee }));
+          pMatSphere.visible = false; pAntSphere.visible = false;
+          mainGroup.add(pMatSphere, pAntSphere);
+
+          // ===================================================================
+          // 5. СОСТОЯНИЕ ПРИЛОЖЕНИЯ
+          // ===================================================================
+          const app = {
+            lang: 'ru',
+            layout: 'adomah',
+            orient: 'vertical',
+            tetraMode: 'pair',
+            mode: 'zones',
+            selectedZ: 26,
+            selectedP: 1,
+            evoStep: 1,
+            evoAuto: false,
+            evoTimer: 0,
+            spread: 1.0,
+            faceOpacity: 0.14,
+            deform: 0,
+            cpBias: 0,
+            showCore: true,
+            showDipoles: false,
+            showSphere: false,
+            showVectors: false,
+            showRenorm56: true,
+            showRenorm28: true,
+            zoneFilter: { core: true, face: true, ray: true },
+            chainFilter: { 1: true, 2: true, 4: true, 6: true, 8: true },
+            dfSeam: true,
+            isoLevel: null,
+            aufbauZ: 120,
+            aufbauPlay: false,
+            aufbauAcc: 0,
+            autoRotate: true
+          };
+
+          const Z_COLS = { core: 0xf59e0b, face: 0x10b981, ray: 0xf43f5e };
+          const CHAIN_COLS = { 1: 0xf43f5e, 2: 0x38bdf8, 4: 0xfacc15, 6: 0x34d399, 8: 0xc084fc };
+
+          const EL_EN = [
+            'Hydrogen','Helium','Lithium','Beryllium','Boron','Carbon','Nitrogen','Oxygen','Fluorine','Neon',
+            'Sodium','Magnesium','Aluminum','Silicon','Phosphorus','Sulfur','Chlorine','Argon','Potassium','Calcium',
+            'Scandium','Titanium','Vanadium','Chromium','Manganese','Iron','Cobalt','Nickel','Copper','Zinc',
+            'Gallium','Germanium','Arsenic','Selenium','Bromine','Krypton','Rubidium','Strontium',
+            'Yttrium','Zirconium','Niobium','Molybdenum','Technetium','Ruthenium','Rhodium','Palladium','Silver','Cadmium',
+            'Indium','Tin','Antimony','Tellurium','Iodine','Xenon','Cesium','Barium',
+            'Lanthanum','Cerium','Praseodymium','Neodymium','Promethium','Samarium','Europium','Gadolinium','Terbium','Dysprosium','Holmium','Erbium','Thulium','Ytterbium',
+            'Lutetium','Hafnium','Tantalum','Tungsten','Rhenium','Osmium','Iridium','Platinum','Gold','Mercury',
+            'Thallium','Lead','Bismuth','Polonium','Astatine','Radon','Francium','Radium',
+            'Actinium','Thorium','Protactinium','Uranium','Neptunium','Plutonium','Americium','Curium','Berkelium','Californium','Einsteinium','Fermium','Mendelevium','Nobelium',
+            'Lawrencium','Rutherfordium','Dubnium','Seaborgium','Bohrium','Hassium','Meitnerium','Darmstadtium','Roentgenium','Copernicium',
+            'Nihonium','Flerovium','Moscovium','Livermorium','Tennessine','Oganesson','Ununennium','Unbinilium'
+          ];
+
+          const EVO_STEPS_EN = [
+            { title: 'Step 1. Calm Vacuum (Δρ = 0)', desc: 'Unified neutral matrix of two interpenetrating tetrahedra. Inside the core every orbital is clamped by two counter M–A dipoles (N_MA = 2); origin (0,0,0) is compensated.', formula: 'Δρ = 0 · 60 M–A dipoles (d = 1/√2 ≈ 0.707) · R_S = 1.837' },
+            { title: 'Step 2. Polarization Spark & Pair Creation', desc: 'An energy pulse at (0,0,0) splits vacuum strictly as a pair along the CPT chord: 1s (H) and 1s̄ (H̄) activate with zero net charge and zero coordinate sum.', formula: 'γ → H + H̄ · Q+Q̄ = 0 · u+ū = 0 · v+v̄ = 0 · Z+Z̄ = 0' },
+            { title: 'Step 3. Discrete Poisson Field (-L·Δρ = p, D = ∇ρ)', desc: 'Graph Poisson equation on 120 orbitals: inside sphere R_S the field is screened (Δρ ≈ 0), while deformation gradient D = ∇ρ concentrates on outer Rays.', formula: '-L·Δρ = p · F_CPT(∂O) = 0.000 · |D|_Rays ≫ |D|_Core' },
+            { title: 'Step 4. Start from Outer Rays (N_MA = 0)', desc: 'First light atoms (H, He, Li..Ne) form on unscreened outer Rays with peak gradient, launching opposite Aufbau / Anti-Aufbau flows.', formula: 'Rays: N_MA = 0 · ρ_avg = 5.54 g/cm³ · Aufbau onset' },
+            { title: 'Step 5. Collapse into Core (Rays → Faces → Core)', desc: 'Heavier elements condense toward the center: from Rays via Faces (N_MA = 1) into Core (N_MA = 2), uniquely achieving 20=20=20 equipartition at m=4.', formula: 'N_MA: 0 → 1 → 2 · Ratio (m-1):3:(m-1) = 1:1:1 iff m=4' },
+            { title: 'Step 6. Equatorial Flip & Z=120 Limit', desc: 'Below equator (d, f), CPT quadrupole u·Z/R² flips sign: relativistic contraction pulls 5d/5f inward, reaching the lattice limit at 8s (Z=120).', formula: 'ΔIE₁(%) = -2.58·Δ(pu) - 25.47·Δ(uZ/R²) · R² = 0.843' }
+          ];
+
+          const I18N = {
+            ru: {
+              pageTitle: 'Квантовый тетраэдр ADOMAH — Точная геометрия Циммермана и CPT-башня S₈',
+              brandTitle: 'Квантовый тетраэдр ADOMAH',
+              brandSub: 'Точная геометрия Циммермана (2008) и CPT-башня S₈',
+              legCore: 'Ядро 40 (N=2)',
+              legFace: 'Грани 40 (N=1)',
+              legRay: 'Лучи 40 (N=0)',
+              legCell: 'Клетка 1×0.5 по оси v',
+              btnControls: 'Панель',
+              btnInspector: 'Инспектор',
+              secGeom: 'Геометрия и раскладка (Циммерман 2008)',
+              layAdomah: 'ADOMAH оригинал<br><span style="opacity:.75;font-weight:500;">(подряд по Z)</span>',
+              layHund: 'Орбитали Хунда<br><span style="opacity:.75;font-weight:500;">(спины ±1/2)</span>',
+              oriVertical: 'Звёздчатый октаэдр<br><span style="opacity:.75;font-weight:500;">(s..s вертикально)</span>',
+              oriTsim: 'Ракурс Циммермана<br><span style="opacity:.75;font-weight:500;">(f–d–p–s горизонт.)</span>',
+              tetPair: 'CPT-пара (2 тетр.)',
+              tetSingle: 'Один ADOMAH (T₊)',
+              secModes: 'Режимы анализа',
+              modeZones: '1. Зоны ядра 40 / 40 / 40',
+              modeEvo: '2. Эволюция материи (6 шагов)',
+              modeRenorm: '3. Ренорм-башня D_uv (56 / 28)',
+              modeCpt: '4. CPT-хорда аннигиляции',
+              modeAufbau: '5. Ауфбау / Анти-Ауфбау',
+              modeMadelung: '6. Периоды Маделунга (n + l)',
+              modeHomologs: '7. Гомологи (ось u)',
+              modeChains: '8. Цепи G_z и спектр Чебышёва',
+              secZoneFilter: 'Фильтр зон октаэдра',
+              zCore: 'Ядро',
+              zFace: 'Грани',
+              zRay: 'Лучи',
+              zAll: 'Все',
+              chkDfSeam: 'Шов граней d/f (внутри/снаружи)',
+              thBlock: 'Блок',
+              secEvo: 'Эволюция материи и поле Леонова',
+              btnPrev: '← Назад',
+              btnNext: 'Далее →',
+              btnAuto: '▶ Авто',
+              btnPause: '⏸ Пауза',
+              btnStart: '▶ Старт',
+              secRenorm: 'Теорема о ренорм-башне K(S₈)',
+              renormTitle: 'Изометрия D_uv(S₈) ≅ (R_90° ∘ C)(S₆)',
+              renormDesc: '56 светящихся центров горизонтальных плакеток образуют точную копию S₆ (повёрнутую на 90° с инверсией C и обменом n ↔ m_l), а 28 полупрозрачных 3D-кубов — точные диполи S₆.',
+              renormFormula: 'Уникальность m=4: (m-1):3:(m-1) = 1:1:1<br>V=120 · E=228 · F=137 · C=28<br>χ(K(S₈)) = 1 · Betti = (1, 0, 0, 0)',
+              chkRenorm56: '56 центров S₆',
+              chkRenorm28: '28 кубов 3D',
+              chainsHdr: 'Теорема 4: граф G_z и спектр H_z',
+              chainsTitle: '40 нулевых мод P₁ + 20 чётных цепей P₂ᵣ',
+              chainsDesc: 'Проекция на (u,v) даёт ровно 32 столбца Бора. Все нечётные цепи длины ≥3 запрещены; 6 цепей P₄ рождают точные уровни золотого сечения ±φ, ±φ⁻¹ кратности 6.',
+              chainsFormula: 'Spec(H_z) = {0}⁴⁰ ∪ ⋃ U₂ᵣ(E/2)=0<br>P₄: E = ±(1+√5)/2, ±(√5−1)/2 (×6)<br>Lean 4 v4.37.1 · проверено 6 ядрами',
+              secAufbau: 'Заполнение Ауфбау / Анти-Ауфбау',
+              secScene: 'Параметры сцены и поля',
+              slSpread: 'Раздвинуть уровни',
+              slOpacity: 'Плотность граней',
+              slDeform: 'CPT-квадруполь (u·Z/R²)',
+              slCp: 'CP-перекос вакуума ε',
+              secOverlays: 'Оверлеи 3D-сцены',
+              chkCore: 'Ядро и сечения 1²..4²',
+              chkDipoles: '60 M–A диполей',
+              chkSphere: 'Сфера R_S (1.84)',
+              chkVectors: 'Векторы D=∇ρ',
+              secInspector: 'Инспектор элемента',
+              kvQn: 'Квантовые (n,l,m_l,m_s)',
+              kvXyz: 'ADOMAH (u, v_half, Z)',
+              kvPhys1: 'IE₁ (NIST) / r_cov',
+              kvPhys2: 'Плотность ρ / N_MA',
+              kvRho: 'Поле Леонова Δρ_CPT',
+              kvGrad: 'Градиент |D_CPT|',
+              btnReset: 'Сброс',
+              btnAutorot: 'Автоповорот'
+            },
+            en: {
+              pageTitle: 'ADOMAH Quantum Tetrahedron — Exact Tsimmerman Geometry & CPT Tower S₈',
+              brandTitle: 'ADOMAH Quantum Tetrahedron',
+              brandSub: 'Exact Tsimmerman (2008) Geometry & CPT Tower S₈',
+              legCore: 'Core 40 (N=2)',
+              legFace: 'Faces 40 (N=1)',
+              legRay: 'Rays 40 (N=0)',
+              legCell: 'Cell 1×0.5 along v',
+              btnControls: 'Controls',
+              btnInspector: 'Inspector',
+              secGeom: 'Geometry & Layout (Tsimmerman 2008)',
+              layAdomah: 'ADOMAH Original<br><span style="opacity:.75;font-weight:500;">(sequential Z)</span>',
+              layHund: 'Hund Orbitals<br><span style="opacity:.75;font-weight:500;">(spins ±1/2)</span>',
+              oriVertical: 'Stellated Octahedron<br><span style="opacity:.75;font-weight:500;">(s..s vertical)</span>',
+              oriTsim: 'Tsimmerman View<br><span style="opacity:.75;font-weight:500;">(f–d–p–s horiz.)</span>',
+              tetPair: 'CPT Pair (2 tetra.)',
+              tetSingle: 'Single ADOMAH (T₊)',
+              secModes: 'Analysis Modes',
+              modeZones: '1. Core Zones 40 / 40 / 40',
+              modeEvo: '2. Matter Evolution (6 steps)',
+              modeRenorm: '3. Renorm Tower D_uv (56 / 28)',
+              modeCpt: '4. CPT Annihilation Chord',
+              modeAufbau: '5. Aufbau / Anti-Aufbau',
+              modeMadelung: '6. Madelung Periods (n + l)',
+              modeHomologs: '7. Homologs (u axis)',
+              modeChains: '8. G_z Chains & Chebyshev Spectrum',
+              secZoneFilter: 'Octahedron Zone Filter',
+              zCore: 'Core',
+              zFace: 'Faces',
+              zRay: 'Rays',
+              zAll: 'All',
+              chkDfSeam: 'd/f face seam (inner / outer)',
+              thBlock: 'Block',
+              secEvo: 'Matter Evolution & Discrete Poisson Field',
+              btnPrev: '← Prev',
+              btnNext: 'Next →',
+              btnAuto: '▶ Auto',
+              btnPause: '⏸ Pause',
+              btnStart: '▶ Start',
+              secRenorm: 'Renormalization Tower Theorem K(S₈)',
+              renormTitle: 'Isometry D_uv(S₈) ≅ (R_90° ∘ C)(S₆)',
+              renormDesc: 'The 56 glowing centers of horizontal plaquettes form an exact copy of S₆ (rotated 90° with C-inversion and n ↔ m_l swap), while the 28 translucent 3D cubes match the vertical dipoles of S₆.',
+              renormFormula: 'Uniqueness m=4: (m-1):3:(m-1) = 1:1:1<br>V=120 · E=228 · F=137 · C=28<br>χ(K(S₈)) = 1 · Betti = (1, 0, 0, 0)',
+              chkRenorm56: '56 centers S₆',
+              chkRenorm28: '28 3D cubes',
+              chainsHdr: 'Theorem 4: Graph G_z & Spectrum H_z',
+              chainsTitle: '40 Zero Modes P₁ + 20 Even Chains P₂ᵣ',
+              chainsDesc: 'Projection onto (u,v) yields exactly 32 Bohr columns (2m²). Odd chains of length ≥3 never occur; the 6 P₄ chains generate exact golden-ratio eigenvalues ±φ, ±φ⁻¹ (mult. 6).',
+              chainsFormula: 'Spec(H_z) = {0}⁴⁰ ∪ ⋃ U₂ᵣ(E/2)=0<br>P₄: E = ±(1+√5)/2, ±(√5−1)/2 (×6)<br>Lean 4 v4.37.1 · 6 kernels verified',
+              secAufbau: 'Aufbau / Anti-Aufbau Filling',
+              secScene: 'Scene & Field Parameters',
+              slSpread: 'Layer Spread',
+              slOpacity: 'Face Opacity',
+              slDeform: 'CPT Quadrupole (u·Z/R²)',
+              slCp: 'Vacuum CP Skew ε',
+              secOverlays: '3D Scene Overlays',
+              chkCore: 'Core & Slices 1²..4²',
+              chkDipoles: '60 M–A Dipoles',
+              chkSphere: 'Sphere R_S (1.84)',
+              chkVectors: 'Vectors D=∇ρ',
+              secInspector: 'Element Inspector',
+              kvQn: 'Quantum (n,l,m_l,m_s)',
+              kvXyz: 'ADOMAH (u, v_half, Z)',
+              kvPhys1: 'IE₁ (NIST) / r_cov',
+              kvPhys2: 'Density ρ / N_MA',
+              kvRho: 'Poisson Field Δρ_CPT',
+              kvGrad: 'Gradient |D_CPT|',
+              btnReset: 'Reset',
+              btnAutorot: 'Auto-spin'
+            }
+          };
+
+          function tr(key) {
+            return (I18N[app.lang] && I18N[app.lang][key]) || I18N.ru[key] || key;
+          }
+
+          function getElName(Z, p) {
+            const base = (app.lang === 'en') ? EL_EN[Z - 1] : EL_DATA[Z - 1][1];
+            if (p === 1) return base;
+            return (app.lang === 'en' ? 'Anti-' : 'Анти-') + base;
+          }
+
+          function updateSeamNote() {
+            const el = document.getElementById('df-seam-note');
+            if (!el) return;
+            if (app.lang === 'en') {
+              el.textContent = app.layout === 'adomah'
+                ? 'In original ADOMAH (by Z), the octahedron face cuts cleanly between d/f elements: d-Core (V–Ni, Nb–Pd, Ta–Pt, Db–Ds), f-Core (Eu, Gd, Am, Cm).'
+                : 'In Hund orbitals (±1/2 spin pairs), the d-Core holds m_l ∈ {-1,0,+1} (Ti–Cr, Co–Cu & homologs) and f-Core holds m_l = 0 (Nd, Ho, U, Es).';
+            } else {
+              el.textContent = app.layout === 'adomah'
+                ? 'В оригинале ADOMAH грань чисто режет d/f между элементами: d-ядро (V–Ni, Nb–Pd, Ta–Pt, Db–Ds), f-ядро (Eu, Gd, Am, Cm).'
+                : 'В раскладке орбиталей Хунда (пары спинов ±1/2) в d-ядре лежат m_l ∈ {-1,0,+1} (Ti–Cr, Co–Cu и гомологи), в f-ядре — m_l = 0 (Nd, Ho, U, Es).';
+            }
+          }
+
+          function getSelectedSlot() {
+            return (app.selectedP === 1 ? matterByZ : antiByZ).get(app.selectedZ) || matterByZ.get(26);
+          }
+
+          // True asymmetric CP-bias: shifts matter stronger than antimatter so the vacuum midpoint actually departs from (0,0,0)
+          function getCPShift(p) {
+            if (app.cpBias <= 1e-5) return { x: 0, y: 0, z: 0 };
+            if (p === 1) return { x: 0.65 * app.cpBias, y: 0.30 * app.cpBias, z: 0.22 * app.cpBias };
+            return { x: -0.25 * app.cpBias, y: -0.10 * app.cpBias, z: -0.08 * app.cpBias };
+          }
+
+          function getSlotPos(s) {
+            const off = computeDeformOffset(s.u0, s.v0, s.zInt, s.p, app.deform);
+            const cp = getCPShift(s.p);
+            return new THREE.Vector3(s.u0 + off.dx + cp.x, (s.y0 + off.dy) * app.spread + cp.y, s.vHalf + off.dz + cp.z);
+          }
+
+          function getOrbPos(o) {
+            const off = computeDeformOffset(o.u0, o.v0, o.zInt, o.p, app.deform);
+            const cp = getCPShift(o.p);
+            return new THREE.Vector3(o.u0 + off.dx + cp.x, (o.y0 + off.dy) * app.spread + cp.y, o.v0 + off.dz + cp.z);
+          }
+
+          function refreshTextures() {
+            for (let i = 0; i < stripMeshes.length; i++) {
+              const u = stripMeshes[i].userData;
+              const tex = getStripTexture(u.s.Z, u.s.p, u.s.n, u.s.l, u.s.ms);
+              u.tMat.map = tex; u.bMat.map = tex;
+              u.tMat.needsUpdate = true; u.bMat.needsUpdate = true;
+            }
+          }
+
+          function clearDyn() {
+            while (dynGroup.children.length > 0) {
+              const o = dynGroup.children[0];
+              if (o.geometry) o.geometry.dispose();
+              if (o.material) o.material.dispose();
+              dynGroup.remove(o);
+            }
+          }
+
+          function rebuildDynamicLines() {
+            clearDyn();
+            pMatSphere.visible = false;
+            pAntSphere.visible = false;
+            const showAnti = (app.tetraMode === 'pair');
+            const m = matterByZ.get(app.selectedZ);
+            const a = antiByZ.get(app.selectedZ);
+
+            if ((app.mode === 'cpt' || (app.mode === 'evo' && app.evoStep === 2)) && showAnti) {
+              const tm = (app.mode === 'evo' && app.evoStep === 2) ? matterByZ.get(1) : m;
+              const ta = (app.mode === 'evo' && app.evoStep === 2) ? antiByZ.get(1) : a;
+              const g = new THREE.BufferGeometry().setFromPoints([getSlotPos(tm), getSlotPos(ta)]);
+              dynGroup.add(new THREE.Line(g, new THREE.LineBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.95 })));
+              pMatSphere.visible = true;
+              pAntSphere.visible = true;
+            }
+
+            if (app.mode === 'aufbau' || (app.mode === 'evo' && app.evoStep === 4)) {
+              const maxZ = app.mode === 'aufbau' ? app.aufbauZ : 10;
+              const ptsM = [], ptsA = [];
+              for (let z = 1; z <= maxZ; z++) {
+                ptsM.push(getSlotPos(matterByZ.get(z)).add(new THREE.Vector3(0, 0.08, 0)));
+                ptsA.push(getSlotPos(antiByZ.get(z)).add(new THREE.Vector3(0, -0.08, 0)));
+              }
+              if (ptsM.length > 1) dynGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(ptsM), new THREE.LineBasicMaterial({ color: 0xe879f9, transparent: true, opacity: 0.8 })));
+              if (ptsA.length > 1 && showAnti) dynGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(ptsA), new THREE.LineBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.8 })));
+            }
+          }
+
+          function updateGeometryPositions() {
+            const cpM = getCPShift(1), cpA = getCPShift(-1);
+            purpleTetra.group.scale.y = app.spread;
+            purpleTetra.group.position.set(cpM.x, cpM.y, cpM.z);
+            cyanTetra.group.scale.y = app.spread;
+            cyanTetra.group.position.set(cpA.x, cpA.y, cpA.z);
+            coreGroup.scale.y = app.spread;
+            sphereGroup.scale.y = app.spread;
+
+            for (let i = 0; i < sectionLoops.length; i++) {
+              sectionLoops[i].position.y = (sectionLoops[i].userData.zInt / (2 * Math.SQRT2)) * app.spread + 0.08;
+            }
+            for (let i = 0; i < stripMeshes.length; i++) {
+              stripMeshes[i].position.copy(getSlotPos(stripMeshes[i].userData.s));
+            }
+            for (let i = 0; i < orbFrames.length; i++) {
+              const p = getOrbPos(orbFrames[i].userData);
+              orbFrames[i].position.set(p.x, p.y - 0.075, p.z);
+            }
+
+            const upVec = new THREE.Vector3(0, 1, 0);
+            for (let i = 0; i < dipMeshes.length; i++) {
+              const dm = dipMeshes[i];
+              const pa = getOrbPos(dm.userData.a), pb = getOrbPos(dm.userData.b);
+              const dir = new THREE.Vector3().subVectors(pb, pa);
+              const len = dir.length();
+              dm.position.copy(pa).addScaledVector(dir, 0.5);
+              dm.scale.set(1, Math.max(0.01, len), 1);
+              if (len > 1e-4) dm.quaternion.setFromUnitVectors(upVec, dir.normalize());
+            }
+
+            for (let i = 0; i < vecItems.length; i++) {
+              const it = vecItems[i], o = it.orb;
+              it.group.position.copy(getOrbPos(o));
+              const len = Math.min(0.82, (o.gradMag / (data.maxGrad || 1)) * 0.76);
+              if (len < 0.06) { it.group.visible = false; }
+              else {
+                it.group.visible = true;
+                it.group.quaternion.setFromUnitVectors(upVec, o.grad.clone().normalize());
+                const sLen = Math.max(0.05, len - 0.15);
+                it.shaft.scale.set(1, sLen, 1);
+                it.head.position.set(0, sLen, 0);
+              }
+            }
+
+            for (let i = 0; i < p56Meshes.length; i++) {
+              const d = p56Meshes[i].userData;
+              const parentP = -d.p;
+              const off = computeDeformOffset(d.u, d.v, d.zInt, parentP, app.deform);
+              const cp = getCPShift(parentP);
+              p56Meshes[i].position.set(d.u + off.dx + cp.x, (d.y0 + off.dy) * app.spread + cp.y, d.v + off.dz + cp.z);
+            }
+            for (let i = 0; i < c28Meshes.length; i++) {
+              const d = c28Meshes[i].userData;
+              const offA = computeDeformOffset(d.u, d.v, d.zMid - 1, 1, app.deform);
+              const offB = computeDeformOffset(d.u, d.v, d.zMid + 1, -1, app.deform);
+              const cpM = getCPShift(1), cpA = getCPShift(-1);
+              c28Meshes[i].position.set(
+                d.u + 0.5 * (offA.dx + offB.dx) + 0.5 * (cpM.x + cpA.x),
+                (d.yMid + 0.5 * (offA.dy + offB.dy)) * app.spread + 0.5 * (cpM.y + cpA.y),
+                d.v + 0.5 * (offA.dz + offB.dz) + 0.5 * (cpM.z + cpA.z)
+              );
+              c28Meshes[i].scale.y = app.spread;
+            }
+
+            rebuildDynamicLines();
+          }
+
+          function applyVisuals() {
+            const showAnti = (app.tetraMode === 'pair');
+            purpleTetra.group.visible = true;
+            cyanTetra.group.visible = showAnti;
+            coreGroup.visible = app.showCore;
+            dipoleGroup.visible = (app.showDipoles || app.mode === 'chains') && showAnti;
+            sphereGroup.visible = app.showSphere;
+            vecGroup.visible = app.showVectors;
+            renormGroup56.visible = (app.mode === 'renorm') && app.showRenorm56;
+            renormGroup28.visible = (app.mode === 'renorm') && app.showRenorm28 && showAnti;
+
+            for (let i = 0; i < dipMeshes.length; i++) {
+              const dm = dipMeshes[i];
+              if (app.mode === 'chains') {
+                const cl = dm.userData.a.chainLen;
+                const ok = !!app.chainFilter[cl];
+                dm.visible = ok;
+                dm.material.color.setHex(CHAIN_COLS[cl] || 0x38bdf8);
+                dm.material.opacity = ok ? 0.92 : 0.08;
+              } else {
+                dm.visible = true;
+                dm.material.color.setHex(0x38bdf8);
+                dm.material.opacity = 0.65;
+              }
+            }
+
+            for (let i = 0; i < sectionLoops.length; i++) {
+              const lp = sectionLoops[i];
+              const isAntiLvl = (lp.userData.k % 2 === 0);
+              lp.visible = app.showCore && (!isAntiLvl || showAnti) && (app.isoLevel === null || lp.userData.k === app.isoLevel);
+            }
+
+            const sel = getSelectedSlot();
+            let visZoneM = 0;
+
+            for (let i = 0; i < stripMeshes.length; i++) {
+              const mesh = stripMeshes[i];
+              const s = mesh.userData.s;
+              const visSide = (s.p === 1) || showAnti;
+              const visAuf = app.mode !== 'aufbau' || s.Z <= app.aufbauZ;
+              mesh.visible = visSide && visAuf;
+              if (!mesh.visible) continue;
+
+              const isPrimary = (s.Z === app.selectedZ);
+              const visLvl = (app.isoLevel === null || s.k === app.isoLevel);
+
+              let tint = s.p === 1 ? 0xd8b4fe : 0x67e8f9;
+              let sideCol = s.p === 1 ? 0x7e22ce : 0x0e7490;
+              let op = 0.94;
+              let sy = 1.0;
+
+              if (app.mode === 'zones') {
+                const ok = app.zoneFilter[s.zone];
+                if (ok && s.p === 1) visZoneM++;
+                tint = ok ? Z_COLS[s.zone] : 0x334155;
+                if (ok && s.zone === 'face' && app.dfSeam && (s.l === 2 || s.l === 3)) {
+                  tint = s.seamSide === 'inner' ? 0x34d399 : 0x047857;
+                }
+                sideCol = tint;
+                op = ok ? 0.96 : 0.10;
+                sy = ok ? 1.15 : 0.80;
+              } else if (app.mode === 'evo') {
+                const st = app.evoStep;
+                if (st === 1) { op = 0.40; tint = s.zone === 'core' ? 0xe2e8f0 : tint; }
+                else if (st === 2) { const h = s.Z === 1; op = h ? 1.0 : 0.14; tint = h ? 0xfef08a : 0x64748b; sy = h ? 1.85 : 0.85; }
+                else if (st === 3) { tint = rhoToHex(s.orb.rho, data.maxAbsRho); sideCol = tint; op = 0.95; }
+                else if (st === 4) { const lr = s.Z <= 10; op = lr ? 1.0 : 0.14; tint = lr ? Z_COLS.ray : 0x475569; sy = lr ? 1.4 : 0.85; }
+                else if (st === 5) { tint = Z_COLS[s.zone]; sideCol = tint; op = s.zone === 'core' ? 1.0 : (s.zone === 'face' ? 0.65 : 0.22); sy = s.zone === 'core' ? 1.35 : 1.0; }
+                else if (st === 6) { const hl = (s.l >= 2 && s.n >= 5) || s.Z >= 119; tint = hl ? 0xf43f5e : tint; op = hl ? 1.0 : 0.5; sy = hl ? 1.3 : 1.0; }
+              } else if (app.mode === 'renorm') {
+                op = 0.20;
+              } else if (app.mode === 'cpt') {
+                op = isPrimary ? 1.0 : 0.16;
+              } else if (app.mode === 'madelung') {
+                const hi = s.madelung === sel.madelung;
+                op = hi ? 0.96 : 0.12;
+                sy = hi ? 1.3 : 0.85;
+              } else if (app.mode === 'homologs') {
+                const hi = (s.l === sel.l && s.i === sel.i);
+                op = hi ? 0.98 : 0.12;
+                sy = hi ? 1.35 : 0.85;
+              } else if (app.mode === 'chains') {
+                const cl = s.orb.chainLen;
+                const ok = !!app.chainFilter[cl];
+                tint = ok ? (CHAIN_COLS[cl] || 0x38bdf8) : 0x334155;
+                sideCol = tint;
+                op = ok ? (cl === 4 ? 1.0 : 0.92) : 0.08;
+                sy = ok ? (cl === 4 ? 1.35 : 1.12) : 0.78;
+              }
+
+              if (app.cpBias > 0.05) {
+                if (s.p === -1) op *= Math.max(0.08, 1 - app.cpBias * 0.88);
+                else op = Math.min(1.0, op + app.cpBias * 0.25);
+              }
+
+              if (!visLvl) op = 0.05;
+              if (isPrimary && app.mode !== 'evo' && app.mode !== 'renorm') {
+                tint = 0xfef08a; sideCol = 0xfde047; op = 1.0; sy = 1.85;
+              }
+
+              mesh.userData.tMat.color.setHex(tint);
+              mesh.userData.bMat.color.setHex(tint);
+              mesh.userData.sMat.color.setHex(sideCol);
+              mesh.userData.tMat.opacity = op;
+              mesh.userData.bMat.opacity = op;
+              mesh.userData.sMat.opacity = op;
+              mesh.scale.set(isPrimary ? 1.04 : 1.0, sy, isPrimary ? 1.06 : 1.0);
+            }
+
+            if (app.mode === 'zones') {
+              document.getElementById('zone-vis-cnt').textContent = visZoneM + ' / 120';
+            }
+
+            for (let i = 0; i < orbFrames.length; i++) {
+              const f = orbFrames[i], o = f.userData;
+              f.visible = (o.p === 1) || showAnti;
+              f.material.opacity = (app.isoLevel === null || o.k === app.isoLevel) ? 0.30 : 0.04;
+            }
+
+            rebuildDynamicLines();
+          }
+
+          function updateInspector() {
+            const sel = getSelectedSlot();
+            const m = matterByZ.get(sel.Z);
+            const a = antiByZ.get(sel.Z);
+
+            document.getElementById('ins-orb-tag').textContent = m.n + BLOCKS[m.l] + (app.lang === 'en' ? ' · slot ' : ' · слот ') + (m.i + 1) + '/' + m.count + ' · P' + m.orb.chainLen;
+            document.getElementById('ins-mz').textContent = 'Z = +' + m.Z;
+            document.getElementById('ins-msym').textContent = m.sym;
+            document.getElementById('ins-mname').textContent = getElName(m.Z, 1);
+            document.getElementById('ins-mshell').textContent = m.shellStr;
+
+            document.getElementById('ins-az').textContent = 'Z = -' + a.Z;
+            document.getElementById('ins-asym').textContent = a.sym;
+            document.getElementById('ins-aname').textContent = getElName(a.Z, -1);
+            document.getElementById('ins-ashell').textContent = a.shellStr;
+
+            const zb = document.getElementById('ins-zone-badge');
+            let zName = app.lang === 'en'
+              ? (m.zone === 'core' ? 'CORE' : (m.zone === 'face' ? 'CORE FACE' : 'OUTER RAY'))
+              : (m.zone === 'core' ? 'ЯДРО' : (m.zone === 'face' ? 'ГРАНЬ ЯДРА' : 'ВНЕШНИЙ ЛУЧ'));
+            if (m.zone === 'face' && (m.l === 2 || m.l === 3)) {
+              zName += app.lang === 'en'
+                ? (m.seamSide === 'inner' ? ' (inner seam)' : ' (outer seam)')
+                : (m.seamSide === 'inner' ? ' (внутри шва)' : ' (снаружи шва)');
+            }
+            zb.textContent = (app.lang === 'en' ? 'Zone: ' : 'Зона: ') + zName + ' · N_MA = ' + m.orb.nMA + ' · P' + m.orb.chainLen;
+            if (m.zone === 'core') {
+              zb.style.background = 'rgba(245,158,11,0.16)'; zb.style.borderColor = 'rgba(245,158,11,0.55)'; zb.style.color = '#fde68a';
+            } else if (m.zone === 'face') {
+              zb.style.background = 'rgba(16,185,129,0.16)'; zb.style.borderColor = 'rgba(16,185,129,0.55)'; zb.style.color = '#a7f3d0';
+            } else {
+              zb.style.background = 'rgba(244,63,94,0.16)'; zb.style.borderColor = 'rgba(244,63,94,0.55)'; zb.style.color = '#fecdd3';
+            }
+
+            const msStr = sel.ms > 0 ? '+1/2' : '-1/2';
+            const mlNote = (app.layout === 'adomah' && sel.ml !== sel.orb.v0) ? (' (v₀=' + sel.orb.v0 + ')') : '';
+            document.getElementById('ins-qn').textContent = sel.n + ', ' + sel.l + ', ' + sel.ml + ', ' + msStr + mlNote;
+            document.getElementById('ins-xyz').textContent = sel.u0.toFixed(1) + ', ' + (sel.vHalf >= 0 ? '+' : '') + sel.vHalf.toFixed(2) + ', ' + sel.y0.toFixed(2);
+            document.getElementById('ins-phys1').textContent = m.ie1.toFixed(2) + (app.lang === 'en' ? ' eV · ' : ' эВ · ') + m.rcov.toFixed(2) + ' Å';
+            document.getElementById('ins-phys2').textContent = (m.rhoPhys < 0.01 ? m.rhoPhys.toExponential(2) : m.rhoPhys.toFixed(2)) + (app.lang === 'en' ? ' g/cm³ · N=' : ' г/см³ · N=') + m.orb.nMA;
+            document.getElementById('ins-rho').textContent = (sel.orb.rho >= 0 ? '+' : '') + sel.orb.rho.toFixed(3);
+            document.getElementById('ins-grad').textContent = sel.orb.gradMag.toFixed(3);
+
+            const posM = getSlotPos(m), posA = getSlotPos(a);
+            const sumX = posM.x + posA.x, sumY = posM.y + posA.y, sumZ = posM.z + posA.z;
+            const midX = 0.5 * sumX, midY = 0.5 * sumY, midZ = 0.5 * sumZ;
+            const shifted = Math.hypot(midX, midY, midZ) > 1e-3;
+            const cptEl = document.getElementById('ins-cpt');
+            cptEl.style.borderColor = shifted ? 'rgba(245,158,11,0.55)' : 'rgba(16,185,129,0.35)';
+            cptEl.style.color = shifted ? '#fde68a' : '#a7f3d0';
+            cptEl.innerHTML =
+              'ΣQ = (+' + m.Z + ') + (-' + a.Z + ') = 0' + (shifted ? ' · CP ε=' + app.cpBias.toFixed(2) : '') + '<br>' +
+              'Σu = ' + sumX.toFixed(2) + ' · Σv = ' + sumZ.toFixed(2) + ' · ΣZ = ' + sumY.toFixed(2) + '<br>' +
+              (app.lang === 'en' ? 'Chord midpoint: (' : 'Центр хорды: (') + midX.toFixed(2) + ', ' + midZ.toFixed(2) + ', ' + midY.toFixed(2) + ')';
+          }
+
+          function applyEvoStep(step) {
+            app.evoStep = Math.max(1, Math.min(6, step));
+            const info = (app.lang === 'en' ? EVO_STEPS_EN : EVO_STEPS)[app.evoStep - 1];
+            document.getElementById('evo-step-lbl').textContent = (app.lang === 'en' ? 'Step ' : 'Шаг ') + app.evoStep + ' / 6';
+            document.getElementById('evo-title').textContent = info.title;
+            document.getElementById('evo-desc').textContent = info.desc;
+            document.getElementById('evo-formula').textContent = info.formula;
+            document.querySelectorAll('#evo-stepper .step-dot').forEach(function (d) {
+              d.classList.toggle('active', Number(d.dataset.step) === app.evoStep);
+            });
+
+            app.showDipoles = (app.evoStep === 1 || app.evoStep === 3 || app.evoStep === 5);
+            app.showSphere = (app.evoStep === 1 || app.evoStep === 3 || app.evoStep === 5);
+            app.showVectors = (app.evoStep === 3);
+            app.deform = (app.evoStep === 6) ? 1.0 : 0.0;
+
+            document.getElementById('chk-dipoles').checked = app.showDipoles;
+            document.getElementById('chk-sphere').checked = app.showSphere;
+            document.getElementById('chk-vectors').checked = app.showVectors;
+            document.getElementById('rng-deform').value = String(app.deform);
+            document.getElementById('val-deform').textContent = Math.round(app.deform * 100) + '%';
+
+            updateGeometryPositions();
+            applyVisuals();
+          }
+
+          // ===================================================================
+          // 6. КАМЕРА (ORBIT + PAN + ZOOM, МЫШЬ + ТАЧ) И RAYCASTER
+          // ===================================================================
+          const cam = { theta: 0.72, phi: 1.12, radius: 15.4, tTheta: 0.72, tPhi: 1.12, tRadius: 15.4, target: new THREE.Vector3(), tTarget: new THREE.Vector3() };
+
+          function updateCam() {
+            cam.theta += (cam.tTheta - cam.theta) * 0.12;
+            cam.phi += (cam.tPhi - cam.phi) * 0.12;
+            cam.radius += (cam.tRadius - cam.radius) * 0.12;
+            cam.target.lerp(cam.tTarget, 0.12);
+            const sp = Math.sin(cam.phi);
+            camera.position.set(
+              cam.target.x + cam.radius * sp * Math.sin(cam.theta),
+              cam.target.y + cam.radius * Math.cos(cam.phi),
+              cam.target.z + cam.radius * sp * Math.cos(cam.theta)
+            );
+            camera.lookAt(cam.target);
+          }
+
+          const dom = renderer.domElement;
+          const ray = new THREE.Raycaster();
+          const ndc = new THREE.Vector2();
+          const tip = document.getElementById('hover-tip');
+          let drag = false, dMode = 'orbit', px = 0, py = 0, moved = 0, pDist = 0;
+
+          function pickSlot(cx, cy) {
+            const r = dom.getBoundingClientRect();
+            ndc.x = ((cx - r.left) / r.width) * 2 - 1;
+            ndc.y = -((cy - r.top) / r.height) * 2 + 1;
+            ray.setFromCamera(ndc, camera);
+            const vis = stripMeshes.filter(function (m) { return m.visible; });
+            const hits = ray.intersectObjects(vis, false);
+            return hits.length > 0 ? hits[0].object.userData.s : null;
+          }
+
+          dom.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+          dom.addEventListener('mousedown', function (e) {
+            drag = true; dMode = (e.button === 2 || e.shiftKey) ? 'pan' : 'orbit';
+            px = e.clientX; py = e.clientY; moved = 0;
+          });
+
+          window.addEventListener('mousemove', function (e) {
+            if (drag) {
+              const dx = e.clientX - px, dy = e.clientY - py;
+              moved += Math.hypot(dx, dy); px = e.clientX; py = e.clientY;
+              if (dMode === 'orbit') {
+                cam.tTheta -= dx * 0.007;
+                cam.tPhi = Math.max(0.08, Math.min(Math.PI - 0.08, cam.tPhi - dy * 0.007));
+              } else {
+                const ps = cam.tRadius * 0.0014;
+                const right = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 0);
+                const up = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 1);
+                cam.tTarget.addScaledVector(right, -dx * ps);
+                cam.tTarget.addScaledVector(up, dy * ps);
+              }
+              tip.style.display = 'none';
+              return;
+            }
+            if (e.target === dom) {
+              const s = pickSlot(e.clientX, e.clientY);
+              if (s) {
+                tip.style.display = 'block';
+                tip.style.left = (e.clientX + 12) + 'px';
+                tip.style.top = (e.clientY + 12) + 'px';
+                tip.innerHTML = '<strong>' + (s.p === 1 ? '+' : '-') + s.Z + ' ' + s.sym + (s.p === -1 ? '\u0304' : '') + '</strong> · ' + getElName(s.Z, s.p) + ' (' + s.shellStr + ') · N_MA=' + s.orb.nMA + ' · P' + s.orb.chainLen;
+                dom.style.cursor = 'pointer';
+              } else {
+                tip.style.display = 'none'; dom.style.cursor = 'grab';
+              }
+            } else { tip.style.display = 'none'; }
+          });
+
+          window.addEventListener('mouseup', function (e) {
+            if (!drag) return;
+            drag = false;
+            if (moved < 6 && e.target === dom) {
+              const s = pickSlot(e.clientX, e.clientY);
+              if (s) { app.selectedZ = s.Z; app.selectedP = s.p; updateInspector(); applyVisuals(); }
+            }
+          });
+
+          dom.addEventListener('wheel', function (e) {
+            e.preventDefault();
+            cam.tRadius = Math.max(5.5, Math.min(34, cam.tRadius + e.deltaY * 0.01));
+          }, { passive: false });
+
+          dom.addEventListener('touchstart', function (e) {
+            if (e.touches.length === 1) { drag = true; dMode = 'orbit'; px = e.touches[0].clientX; py = e.touches[0].clientY; moved = 0; }
+            else if (e.touches.length === 2) { drag = false; pDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); }
+          }, { passive: true });
+
+          dom.addEventListener('touchmove', function (e) {
+            if (e.touches.length === 1 && drag) {
+              const dx = e.touches[0].clientX - px, dy = e.touches[0].clientY - py;
+              moved += Math.hypot(dx, dy); px = e.touches[0].clientX; py = e.touches[0].clientY;
+              cam.tTheta -= dx * 0.008;
+              cam.tPhi = Math.max(0.08, Math.min(Math.PI - 0.08, cam.tPhi - dy * 0.008));
+            } else if (e.touches.length === 2) {
+              const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+              cam.tRadius = Math.max(5.5, Math.min(34, cam.tRadius + (pDist - d) * 0.04));
+              pDist = d;
+            }
+          }, { passive: true });
+
+          dom.addEventListener('touchend', function (e) {
+            if (drag && moved < 10 && e.changedTouches.length > 0) {
+              const s = pickSlot(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+              if (s) { app.selectedZ = s.Z; app.selectedP = s.p; updateInspector(); applyVisuals(); }
+            }
+            drag = false;
+          });
+
+          // ===================================================================
+          // 7. СОБЫТИЯ ИНТЕРФЕЙСА
+          // ===================================================================
+          document.querySelectorAll('#layout-toggle .seg-btn').forEach(function (b) {
+            b.addEventListener('click', function () {
+              app.layout = b.dataset.layout;
+              document.querySelectorAll('#layout-toggle .seg-btn').forEach(function (x) { x.classList.toggle('active', x === b); });
+              applyLayoutAssignment(app.layout);
+              refreshTextures();
+              updateSeamNote();
+              updateInspector();
+              applyVisuals();
+            });
+          });
+
+          document.querySelectorAll('#chain-filters .cbtn').forEach(function (b) {
+            b.addEventListener('click', function () {
+              const cl = Number(b.dataset.clen);
+              app.chainFilter[cl] = !app.chainFilter[cl];
+              b.classList.toggle('active', app.chainFilter[cl]);
+              b.style.opacity = app.chainFilter[cl] ? '1' : '0.35';
+              applyVisuals();
+            });
+          });
+
+          function applyLanguage() {
+            const en = (app.lang === 'en');
+            document.documentElement.lang = app.lang;
+            document.title = tr('pageTitle');
+            document.getElementById('btn-lang').textContent = en ? 'RU' : 'EN';
+            document.querySelectorAll('[data-i18n]').forEach(function (el) {
+              el.textContent = tr(el.dataset.i18n);
+            });
+            document.querySelectorAll('[data-i18n-html]').forEach(function (el) {
+              el.innerHTML = tr(el.dataset.i18nHtml);
+            });
+            document.getElementById('evo-play').textContent = app.evoAuto ? tr('btnPause') : tr('btnAuto');
+            document.getElementById('btn-aufbau-play').textContent = app.aufbauPlay ? tr('btnPause') : tr('btnStart');
+            updateSeamNote();
+            const evoInfo = (en ? EVO_STEPS_EN : EVO_STEPS)[app.evoStep - 1];
+            document.getElementById('evo-step-lbl').textContent = (en ? 'Step ' : 'Шаг ') + app.evoStep + ' / 6';
+            document.getElementById('evo-title').textContent = evoInfo.title;
+            document.getElementById('evo-desc').textContent = evoInfo.desc;
+            document.getElementById('evo-formula').textContent = evoInfo.formula;
+            updateInspector();
+          }
+
+          document.getElementById('btn-lang').addEventListener('click', function () {
+            app.lang = (app.lang === 'ru') ? 'en' : 'ru';
+            applyLanguage();
+          });
+
+          document.querySelectorAll('#orient-toggle .seg-btn').forEach(function (b) {
+            b.addEventListener('click', function () {
+              app.orient = b.dataset.orient;
+              document.querySelectorAll('#orient-toggle .seg-btn').forEach(function (x) { x.classList.toggle('active', x === b); });
+              if (app.orient === 'tsimmerman') {
+                cam.tTheta = 0.25; cam.tPhi = 1.48; cam.tRadius = 15.8;
+              } else {
+                cam.tTheta = 0.72; cam.tPhi = 1.12; cam.tRadius = 15.4;
+              }
+            });
+          });
+
+          document.querySelectorAll('#tetra-toggle .seg-btn').forEach(function (b) {
+            b.addEventListener('click', function () {
+              app.tetraMode = b.dataset.tetra;
+              document.querySelectorAll('#tetra-toggle .seg-btn').forEach(function (x) { x.classList.toggle('active', x === b); });
+              applyVisuals();
+            });
+          });
+
+          function setMode(m) {
+            app.mode = m;
+            document.querySelectorAll('#mode-list .mode-btn').forEach(function (b) { b.classList.toggle('active', b.dataset.mode === m); });
+            document.querySelectorAll('.sub-panel').forEach(function (sp) { sp.classList.remove('show'); });
+            const target = document.getElementById('sub-' + m);
+            if (target) target.classList.add('show');
+            if (m === 'evo') { applyEvoStep(app.evoStep); return; }
+            applyVisuals();
+          }
+
+          document.querySelectorAll('#mode-list .mode-btn').forEach(function (b) {
+            b.addEventListener('click', function () { setMode(b.dataset.mode); });
+          });
+
+          document.querySelectorAll('#sub-zones .zbtn').forEach(function (b) {
+            b.addEventListener('click', function () {
+              const z = b.dataset.zone;
+              app.zoneFilter[z] = !app.zoneFilter[z];
+              b.classList.toggle('active', app.zoneFilter[z]);
+              applyVisuals();
+            });
+          });
+          document.querySelectorAll('#sub-zones .zpre').forEach(function (b) {
+            b.addEventListener('click', function () {
+              const p = b.dataset.pre;
+              app.zoneFilter = { core: p === 'all' || p === 'core', face: p === 'all' || p === 'face', ray: p === 'all' || p === 'ray' };
+              document.querySelectorAll('#sub-zones .zbtn').forEach(function (zb) { zb.classList.toggle('active', app.zoneFilter[zb.dataset.zone]); });
+              applyVisuals();
+            });
+          });
+          document.getElementById('chk-df-seam').addEventListener('change', function (e) { app.dfSeam = e.target.checked; applyVisuals(); });
+
+          document.querySelectorAll('#evo-stepper .step-dot').forEach(function (d) {
+            d.addEventListener('click', function () { applyEvoStep(Number(d.dataset.step)); });
+          });
+          document.getElementById('evo-prev').addEventListener('click', function () { applyEvoStep(app.evoStep - 1); });
+          document.getElementById('evo-next').addEventListener('click', function () { applyEvoStep(app.evoStep + 1); });
+          document.getElementById('evo-play').addEventListener('click', function () {
+            app.evoAuto = !app.evoAuto; app.evoTimer = 0;
+            this.textContent = app.evoAuto ? tr('btnPause') : tr('btnAuto');
+          });
+
+          document.getElementById('chk-renorm-56').addEventListener('change', function (e) { app.showRenorm56 = e.target.checked; applyVisuals(); });
+          document.getElementById('chk-renorm-28').addEventListener('change', function (e) { app.showRenorm28 = e.target.checked; applyVisuals(); });
+
+          document.getElementById('rng-aufbau').addEventListener('input', function (e) {
+            app.aufbauZ = parseInt(e.target.value, 10);
+            document.getElementById('val-aufbau').textContent = 'Z ≤ ' + app.aufbauZ;
+            app.selectedZ = app.aufbauZ; app.selectedP = 1;
+            updateInspector(); applyVisuals();
+          });
+          document.getElementById('btn-aufbau-play').addEventListener('click', function () {
+            app.aufbauPlay = !app.aufbauPlay;
+            if (app.aufbauPlay && app.aufbauZ >= 120) app.aufbauZ = 1;
+            this.textContent = app.aufbauPlay ? tr('btnPause') : tr('btnStart');
+          });
+
+          document.getElementById('rng-spread').addEventListener('input', function (e) {
+            app.spread = parseFloat(e.target.value);
+            document.getElementById('val-spread').textContent = app.spread.toFixed(2) + '×';
+            updateGeometryPositions();
+          });
+          document.getElementById('rng-opacity').addEventListener('input', function (e) {
+            app.faceOpacity = parseFloat(e.target.value);
+            purpleTetra.fMat.opacity = app.faceOpacity;
+            cyanTetra.fMat.opacity = app.faceOpacity;
+            document.getElementById('val-opacity').textContent = Math.round(app.faceOpacity * 100) + '%';
+          });
+          document.getElementById('rng-deform').addEventListener('input', function (e) {
+            app.deform = parseFloat(e.target.value);
+            document.getElementById('val-deform').textContent = Math.round(app.deform * 100) + '%';
+            updateGeometryPositions(); updateInspector();
+          });
+          document.getElementById('rng-cp').addEventListener('input', function (e) {
+            app.cpBias = parseFloat(e.target.value);
+            document.getElementById('val-cp').textContent = Math.round(app.cpBias * 100) + '%';
+            updateGeometryPositions(); applyVisuals(); updateInspector();
+          });
+
+          document.getElementById('chk-core').addEventListener('change', function (e) { app.showCore = e.target.checked; applyVisuals(); });
+          document.getElementById('chk-dipoles').addEventListener('change', function (e) { app.showDipoles = e.target.checked; applyVisuals(); });
+          document.getElementById('chk-sphere').addEventListener('change', function (e) { app.showSphere = e.target.checked; applyVisuals(); });
+          document.getElementById('chk-vectors').addEventListener('change', function (e) { app.showVectors = e.target.checked; applyVisuals(); });
+
+          document.querySelectorAll('.lvl-btn[data-k]').forEach(function (b) {
+            b.addEventListener('click', function () {
+              const k = Number(b.dataset.k);
+              app.isoLevel = (app.isoLevel === k) ? null : k;
+              document.querySelectorAll('.lvl-btn[data-k]').forEach(function (x) { x.classList.toggle('active', Number(x.dataset.k) === app.isoLevel); });
+              applyVisuals();
+            });
+          });
+
+          document.getElementById('btn-cam-reset').addEventListener('click', function () {
+            cam.tTheta = app.orient === 'tsimmerman' ? 0.25 : 0.72;
+            cam.tPhi = app.orient === 'tsimmerman' ? 1.48 : 1.12;
+            cam.tRadius = 15.4; cam.tTarget.set(0, 0, 0);
+          });
+          document.getElementById('btn-autorot').addEventListener('click', function () {
+            app.autoRotate = !app.autoRotate;
+            this.classList.toggle('active', app.autoRotate);
+          });
+
+          const lp = document.getElementById('left-panel'), rp = document.getElementById('right-panel');
+          const bl = document.getElementById('btn-l'), br = document.getElementById('btn-r');
+          if (window.innerWidth < 880) {
+            lp.classList.add('hide-l'); rp.classList.add('hide-r');
+            bl.classList.remove('active'); br.classList.remove('active');
+          }
+          bl.addEventListener('click', function () { bl.classList.toggle('active', !lp.classList.toggle('hide-l')); });
+          br.addEventListener('click', function () { br.classList.toggle('active', !rp.classList.toggle('hide-r')); });
+
+          window.addEventListener('resize', function () {
+            camera.aspect = wrap.clientWidth / wrap.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+          });
+
+          // ===================================================================
+          // 8. СТАРТ И ЦИКЛ АНИМАЦИИ (60 FPS)
+          // ===================================================================
+          updateGeometryPositions();
+          updateInspector();
+          applyVisuals();
+
+          let lastT = performance.now();
+          function animate(now) {
+            requestAnimationFrame(animate);
+            const dt = Math.min((now - lastT) / 1000, 0.1);
+            lastT = now;
+
+            if (app.autoRotate && !drag) cam.tTheta += dt * 0.13;
+            updateCam();
+
+            // Плавный поворот в ракурс Циммермана 2008 или обратно
+            const targetQ = (app.orient === 'tsimmerman') ? quatTsimmerman : quatVertical;
+            mainGroup.quaternion.slerp(targetQ, 0.10);
+
+            const isSpark = (app.mode === 'evo' && app.evoStep === 2);
+            const ps = (isSpark ? 1.8 : 1.0) + Math.sin(now * (isSpark ? 0.012 : 0.004)) * (isSpark ? 0.45 : 0.15);
+            vacHalo.scale.set(ps, ps, ps);
+
+            if (pMatSphere.visible) {
+              const t = (now * 0.00055) % 1;
+              const tm = (app.mode === 'evo' && app.evoStep === 2) ? matterByZ.get(1) : matterByZ.get(app.selectedZ);
+              const ta = (app.mode === 'evo' && app.evoStep === 2) ? antiByZ.get(1) : antiByZ.get(app.selectedZ);
+              const orig = new THREE.Vector3(0, 0, 0);
+              if (app.mode === 'evo' && app.evoStep === 2) {
+                pMatSphere.position.lerpVectors(orig, getSlotPos(tm), t);
+                pAntSphere.position.lerpVectors(orig, getSlotPos(ta), t);
+              } else {
+                pMatSphere.position.lerpVectors(getSlotPos(tm), orig, t);
+                pAntSphere.position.lerpVectors(getSlotPos(ta), orig, t);
+              }
+            }
+
+            if (app.evoAuto && app.mode === 'evo') {
+              app.evoTimer += dt;
+              if (app.evoTimer >= 4.2) { app.evoTimer = 0; applyEvoStep(app.evoStep >= 6 ? 1 : app.evoStep + 1); }
+            }
+
+            if (app.aufbauPlay && app.mode === 'aufbau') {
+              app.aufbauAcc += dt;
+              if (app.aufbauAcc >= 0.12) {
+                app.aufbauAcc = 0;
+                if (app.aufbauZ < 120) {
+                  app.aufbauZ++;
+                  document.getElementById('rng-aufbau').value = String(app.aufbauZ);
+                  document.getElementById('val-aufbau').textContent = 'Z ≤ ' + app.aufbauZ;
+                  app.selectedZ = app.aufbauZ; app.selectedP = 1;
+                  updateInspector(); applyVisuals();
+                } else {
+                  app.aufbauPlay = false;
+                  document.getElementById('btn-aufbau-play').textContent = tr('btnStart');
+                }
+              }
+            }
+
+            renderer.render(scene, camera);
+          }
+
+          requestAnimationFrame(animate);
+        } catch (err) {
+          showErr(err && err.message ? err.message : String(err));
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

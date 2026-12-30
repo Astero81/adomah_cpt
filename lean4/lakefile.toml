@@ -1,0 +1,28 @@
+name = "adomah_tower"
+version = "1.0.0"
+defaultTargets = ["Results"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.37.1"
+
+[[lean_lib]]
+name = "ForMathlib"
+
+[[lean_lib]]
+name = "StellatedTower"
+
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "Results"
+roots = ["Results.All"]
+
+[[lean_lib]]
+name = "AxiomsCheck"

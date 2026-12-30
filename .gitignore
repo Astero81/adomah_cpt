@@ -1,0 +1,26 @@
+# Lean 4 / Lake build artifacts
+lean4/.lake/
+lean4/build/
+lean4/*.ndjson
+lean4/*.ndjson.zst
+lean4/nanoda_config.tmp.json
+lean4/SHA256SUMS.tmp
+*.tmp
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# LaTeX intermediates
+paper/build/*.aux
+paper/build/*.log
+paper/build/*.out
+paper/build/*.toc
+paper/build/*.fls
+paper/build/*.fdb_latexmk
+paper/build/*.synctex.gz
+
+# OS
+.DS_Store
+Thumbs.db

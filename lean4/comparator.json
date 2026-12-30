@@ -1,0 +1,26 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Results.All",
+  "theorem_names": [
+    "Results.theorem1_zone_degree_identity",
+    "Results.theorem1_zone_cardinalities",
+    "Results.theorem1_uniqueness_m_eq_4",
+    "Results.theorem1_quantum_bijection",
+    "Results.theorem2_renorm_duality_uv",
+    "Results.theorem2_volumetric_duality_3D",
+    "Results.theorem3_cell_polynomials",
+    "Results.theorem3_rigid_invariants",
+    "Results.theorem3_chain_complex_axioms",
+    "Results.theorem3_integral_contractibility",
+    "Results.theorem3_rational_betti",
+    "Results.theorem4_bohr_projection",
+    "Results.theorem4_fiber_decomposition",
+    "Results.theorem4_chebyshev_spectrum",
+    "Results.witness_m4_anchors"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
